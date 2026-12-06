@@ -22,7 +22,7 @@ O Forja de Agentes é uma página estática que gera um script de instalação d
 
 ## Recursos
 
-- Quatro perfis prontos (assistente pessoal, programador, servidor e pesquisador), todos editáveis
+- Cinco perfis prontos (coordenadora, assistente pessoal, programador, servidor e pesquisador), todos editáveis
 - Prévia ilustrativa do agente
 - Script de instalação gerado na hora
 - Layout responsivo para computador e celular

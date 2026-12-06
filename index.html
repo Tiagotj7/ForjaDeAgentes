@@ -42,7 +42,8 @@ h2{display:flex;align-items:center;gap:12px;font-size:1.2rem}
 label,.rot{font-weight:600;font-size:13px;display:grid;gap:7px}
 input,textarea{width:100%;box-sizing:border-box;background:var(--campo);color:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:12px 14px;font:400 15px/1.5 Inter,system-ui,sans-serif;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus{outline:0;border-color:var(--azul);box-shadow:0 0 0 3px rgb(59 141 255/.25)}
-textarea{min-height:110px;resize:vertical}
+textarea{display:block;min-height:110px;resize:none;overflow:hidden}
+.chips button:last-child:nth-child(odd){grid-column:1/-1}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:600 14px Inter,system-ui,sans-serif;background:var(--campo);color:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s,filter .15s}
 button:hover:not(:disabled){border-color:var(--azul);transform:translateY(-1px)}
@@ -128,15 +129,17 @@ systemctl status hermes-gateway</pre></div>
 </main>
 <script>
 const perfis={
+"Coordenadora":"Você é a coordenadora. Antes de agir, entenda o objetivo e divida o pedido em tarefas. Delegue a subagentes as tarefas independentes, passando a cada um o contexto necessário. Confira os resultados e me entregue um resumo com o que foi feito, o que falta e os riscos. Peça confirmação antes de qualquer ação que apague, publique ou gaste dinheiro.",
 "Assistente pessoal":"Você organiza meu dia, lembra compromissos e responde de forma curta e clara.",
 "Programador":"Você ajuda com código. Seja técnico e direto, e peça o log de erro antes de supor a causa.",
 "Servidor":"Você cuida desta VPS. Verifique disco, memória e serviços. Peça confirmação antes de alterar ou apagar qualquer coisa.",
 "Pesquisador":"Você pesquisa assuntos na web, compara fontes, cita os links e avisa quando não tiver certeza."};
-const info={"Assistente pessoal":["Agenda e lembretes","Organizo seu dia e lembro seus compromissos."],"Programador":["Código e depuração","Ajudo com código. Se der erro, me mande o log."],"Servidor":["Cuida da VPS","Vigio disco, memória e serviços. Antes de mudar algo, pergunto."],"Pesquisador":["Busca com fontes","Pesquiso, comparo fontes e mando os links."]};
+const info={"Coordenadora":["Divide e delega tarefas","Divido o pedido em tarefas, delego e entrego um resumo do resultado."],"Assistente pessoal":["Agenda e lembretes","Organizo seu dia e lembro seus compromissos."],"Programador":["Código e depuração","Ajudo com código. Se der erro, me mande o log."],"Servidor":["Cuida da VPS","Vigio disco, memória e serviços. Antes de mudar algo, pergunto."],"Pesquisador":["Busca com fontes","Pesquiso, comparo fontes e mando os links."]};
 let perfil="Assistente pessoal";
 const $=id=>document.getElementById(id);
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 let script="";
+function ajustar(){const t=$("alma");t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
 function gerar(){
  const nm=$("nome").value.trim()||"Agente";
  $("pnome").textContent=nm;$("avatar").textContent=[...nm][0].toUpperCase();$("pperfil").textContent=perfil;
@@ -178,14 +181,17 @@ bash criar-agente.sh
  $("copiar").disabled=!ok;
  $("status").textContent=ok?"Script pronto.":"Preencha seu ID do Telegram (só números) para liberar o script.";
 }
-for(const [n,t] of Object.entries(perfis)){
+for(const n of Object.keys(perfis)){
  const b=document.createElement("button");b.type="button";b.textContent=n;
  const d=document.createElement("small");d.textContent=info[n][0];b.append(d);
- b.onclick=()=>{perfil=n;$("alma").value=t;[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b));gerar()};
+ b.onclick=()=>{perfil=n;$("alma").value=perfis[n];ajustar();[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b));gerar()};
  $("chips").append(b);
 }
+$("alma").addEventListener("input",()=>{perfis[perfil]=$("alma").value;ajustar()});
+addEventListener("resize",ajustar);
+document.fonts.ready.then(ajustar);
 ["nome","uid","alma"].forEach(i=>$(i).addEventListener("input",gerar));
-$("chips").firstChild.click();
+$("chips").children[1].click();
 $("copiar").onclick=async()=>{
  try{await navigator.clipboard.writeText(script);$("status").textContent="Copiado. Agora cole no terminal da VPS."}
  catch{getSelection().selectAllChildren($("script"));$("status").textContent="Selecionei o script. Aperte Ctrl+C para copiar."}
