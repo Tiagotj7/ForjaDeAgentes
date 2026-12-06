@@ -54,6 +54,10 @@ O Forja de Agentes é uma página estática que gera um script de instalação d
 
 Em **Settings → Pages**, selecione **Deploy from a branch**, a branch `main` e a pasta `/ (root)`.
 
+## Publicar com Vercel
+
+Importe o repositório no Vercel com a raiz do projeto como **Root Directory**. O `vercel.json` configura a raiz como diretório de saída; não é necessário comando de build.
+
 ## O que o script faz
 
 1. Instala os pacotes básicos e cria o usuário `hermes`
