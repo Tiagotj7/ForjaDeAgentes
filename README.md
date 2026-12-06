@@ -4,8 +4,8 @@
 
 **Crie seu agente [Hermes](https://github.com/NousResearch/hermes-agent) com Telegram em uma VPS, a partir de um formulário simples.**
 
-![HTML](https://img.shields.io/badge/HTML-único_arquivo-3b8dff)
-![Dependências](https://img.shields.io/badge/build-não_precisa-2fe3a8)
+![Next.js](https://img.shields.io/badge/Next.js-16-3b8dff)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-2fe3a8)
 ![Status](https://img.shields.io/badge/status-em_validação-93a2b8)
 
 ![Tela do Forja de Agentes](docs/preview.png)
@@ -14,7 +14,7 @@
 
 ## Sobre
 
-O Forja de Agentes é uma página estática que gera um script de instalação do Hermes Agent. Você define a personalidade, informa seu ID do Telegram e cola o script na sua VPS.
+O Forja de Agentes é uma aplicação Next.js que gera um script de instalação do Hermes Agent. Você define a personalidade, informa seu ID do Telegram e cola o script na sua VPS.
 
 > [!IMPORTANT]
 > Projeto não oficial, sem vínculo com a Nous Research.
@@ -44,20 +44,27 @@ O Forja de Agentes é uma página estática que gera um script de instalação d
 
 ## Como usar
 
-1. Abra o `index.html` no navegador.
+1. Inicie o projeto (veja abaixo) e abra `http://localhost:3000`.
 2. Escolha o nome e o perfil do agente.
 3. Informe seu ID do Telegram e copie o script.
 4. Acesse a VPS com `ssh root@IP_DA_VPS`, cole o script e aperte Enter.
 5. Informe o token do bot e escolha o provedor de IA.
 6. Envie uma mensagem para o seu bot.
 
-## Publicar com GitHub Pages
+## Rodar localmente
 
-Em **Settings → Pages**, selecione **Deploy from a branch**, a branch `main` e a pasta `/ (root)`.
+Requer Node.js 20.9 ou superior.
+
+```bash
+npm install
+npm run dev
+```
+
+Para a versão de produção: `npm run build` e `npm start`.
 
 ## Publicar com Vercel
 
-Importe o repositório no Vercel com a raiz do projeto como **Root Directory**. O `vercel.json` configura a raiz como diretório de saída; não é necessário comando de build.
+Importe o repositório no Vercel. O **Framework Preset** deve ser **Next.js**.
 
 ## O que o script faz
 
@@ -81,15 +88,14 @@ Remova tokens e chaves antes de compartilhar os logs.
 
 ```
 .
-├── index.html        # aplicação completa (HTML, CSS e JavaScript)
-├── docs/preview.png  # imagem do README
-├── public/favicon.ico
-├── src/image/logo.png
-├── vercel.json       # publicação no Vercel
-└── README.md
+├── app/              # layout, página e estilos
+├── components/       # Forja.tsx (formulário e prévia)
+├── lib/              # perfis e gerador do script
+├── public/logo.png
+└── docs/preview.png
 ```
 
-As fontes são carregadas do Google Fonts. Sem internet, o navegador usa as fontes do sistema.
+As fontes vêm dos pacotes Fontsource e são servidas pelo próprio site.
 
 ## Créditos
 
