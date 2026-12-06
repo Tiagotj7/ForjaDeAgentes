@@ -33,6 +33,7 @@ O Forja de Agentes é uma página estática que gera um script de instalação d
 - O token é digitado direto na VPS e salvo em `.env` com permissão `600`
 - O agente roda no usuário `hermes`, sem poderes de root
 - Somente os IDs do Telegram informados podem falar com o bot
+- Não rode o instalador de novo em uma VPS onde o agente já foi usado: o root executa arquivos que o usuário `hermes` pode alterar
 
 ## Requisitos
 
@@ -71,7 +72,7 @@ Importe o repositório no Vercel com a raiz do projeto como **Root Directory**. 
 
 ```bash
 journalctl -u hermes-gateway -n 50
-/home/hermes/.local/bin/hermes gateway status --system
+systemctl status hermes-gateway
 ```
 
 Remova tokens e chaves antes de compartilhar os logs.
@@ -82,7 +83,9 @@ Remova tokens e chaves antes de compartilhar os logs.
 .
 ├── index.html        # aplicação completa (HTML, CSS e JavaScript)
 ├── docs/preview.png  # imagem do README
-├── src/image/        # logo e favicon
+├── public/favicon.ico
+├── src/image/logo.png
+├── vercel.json       # publicação no Vercel
 └── README.md
 ```
 
