@@ -78,6 +78,7 @@ Remova tokens e chaves antes de compartilhar os logs.
 .
 ├── index.html        # aplicação completa (HTML, CSS e JavaScript)
 ├── docs/preview.png  # imagem do README
+├── src/image/        # logo e favicon
 └── README.md
 ```
 
