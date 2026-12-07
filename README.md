@@ -62,6 +62,16 @@ npm run dev
 
 Para a versão de produção: `npm run build` e `npm start`.
 
+## Suporte com IA
+
+O chat usa o plano gratuito da [Groq](https://console.groq.com). Os limites dependem da sua conta.
+
+1. Crie uma chave em [console.groq.com/keys](https://console.groq.com/keys).
+2. Copie `.env.example` para `.env.local` e preencha `GROQ_API_KEY`.
+3. No Vercel, adicione a mesma variável em **Settings → Environment Variables** e faça um novo deploy.
+
+A chave fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` e não envie o `.env.local` ao GitHub. As mensagens do chat são processadas pela Groq.
+
 ## Publicar com Vercel
 
 Importe o repositório no Vercel. O **Framework Preset** deve ser **Next.js**.

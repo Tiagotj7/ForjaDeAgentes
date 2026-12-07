@@ -60,3 +60,16 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--linha);color:
 @media(max-width:520px){header>small{white-space:normal}}
 @media(max-width:420px){.chips{grid-template-columns:1fr}section.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.suporte{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;justify-items:end;gap:10px}
+.suporte .abrir{border-radius:999px;padding:13px 20px;box-shadow:0 12px 30px -10px rgb(59 141 255/.7)}
+.painel{width:min(380px,calc(100vw - 32px));height:min(540px,calc(100dvh - 110px));display:flex;flex-direction:column;gap:10px;box-sizing:border-box;padding:14px;background:var(--painel);border:1px solid var(--linha);border-radius:18px;box-shadow:0 30px 70px -20px #000}
+.topo{display:flex;justify-content:space-between;align-items:center}
+.topo button{padding:4px 10px}
+.conversa{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.conversa .msg{white-space:pre-wrap;align-self:flex-start}
+.conversa .eu{align-self:flex-end}
+.falha{font-size:13px;color:var(--verde)}
+.painel form{display:flex;gap:8px}
+.painel input{min-width:0;flex:1}
+.painel small{font-size:11px;line-height:1.4}
+footer{padding-bottom:64px}

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Forja from "@/components/Forja";
+import Suporte from "@/components/Suporte";
 
 export default function Pagina() {
   return (
@@ -15,6 +16,7 @@ export default function Pagina() {
         Hermes Agent é um projeto da Nous Research.{" "}
         <a href="https://hermes-agent.nousresearch.com/docs/">Documentação oficial</a>
       </footer>
+      <Suporte />
     </main>
   );
 }
