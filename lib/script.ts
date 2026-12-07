@@ -1,5 +1,8 @@
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 
+/** Texto que aparece no script enquanto o ID ainda não foi aplicado. */
+export const ID_MODELO = "SEU_ID";
+
 /** IDs do Telegram sem espaços, ou null se o formato for inválido. */
 export function lerIds(valor: string): string | null {
   const ids = valor.replace(/\s/g, "");
@@ -14,29 +17,53 @@ export function gerarScript(nome: string, regras: string, ids: string | null): s
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Entre como root."; exit 1; }
 
+ID_TELEGRAM='${ids ?? ID_MODELO}'
+export PATH="$HOME/.local/bin:$PATH"
+
 echo ">> Preparando o servidor"
 apt-get update && apt-get install -y git curl ca-certificates xz-utils
-id hermes >/dev/null 2>&1 || useradd -m -s /bin/bash hermes
 
-echo ">> Instalando o Hermes (usuário sem poderes de root)"
-su - hermes -c 'set -o pipefail; curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-setup'
-H=/home/hermes/.local/bin/hermes
+echo ">> Instalando o Hermes (direto no root)"
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-setup
+export PATH="$HOME/.local/bin:$PATH"
+command -v hermes >/dev/null || { echo "Hermes não foi encontrado em $HOME/.local/bin."; exit 1; }
 
 echo ">> Gravando a personalidade"
-echo '${b64(alma)}' | base64 -d | su - hermes -c 'mkdir -p ~/.hermes && cat > ~/.hermes/SOUL.md'
+mkdir -p "$HOME/.hermes"
+echo '${b64(alma)}' | base64 -d > "$HOME/.hermes/SOUL.md"
 
 echo ">> Ligando o Telegram"
 read -rsp "Cole o token do bot e aperte Enter: " TOKEN </dev/tty; echo
 [ -n "$TOKEN" ] || { echo "Token vazio. Rode: bash criar-agente.sh"; exit 1; }
-printf 'TELEGRAM_BOT_TOKEN=%s\\nTELEGRAM_ALLOWED_USERS=%s\\n' "$TOKEN" '${ids ?? "SEU_ID"}' |
-  su - hermes -c 'umask 077; cd ~/.hermes; touch .env; sed -i "/^TELEGRAM_BOT_TOKEN=/d;/^TELEGRAM_ALLOWED_USERS=/d" .env; sed -i -e "\\$a\\\\" .env; cat >> .env; chmod 600 .env'
+ENV="$HOME/.hermes/.env"
+touch "$ENV"; chmod 600 "$ENV"
+sed -i '/^TELEGRAM_BOT_TOKEN=/d;/^TELEGRAM_ALLOWED_USERS=/d' "$ENV"
+[ -z "$(tail -c1 "$ENV")" ] || echo >> "$ENV"
+printf 'TELEGRAM_BOT_TOKEN=%s\\nTELEGRAM_ALLOWED_USERS=%s\\n' "$TOKEN" "$ID_TELEGRAM" >> "$ENV"
 
 echo ">> Escolha o provedor de IA"
-su - hermes -c "$H model" </dev/tty
+hermes model </dev/tty
 
 echo ">> Deixando o agente ligado 24h"
-"$H" gateway install --system --run-as-user hermes --start-now --start-on-login </dev/tty
-systemctl status hermes-gateway --no-pager
+hermes gateway install --system --run-as-user root --force </dev/tty
+
+# Correção para uma falha conhecida do instalador: o serviço pode usar o Python
+# errado (erro "No module named yaml"). Aponta para o Python do venv do Hermes.
+UNIT=/etc/systemd/system/hermes-gateway.service
+VPY="$HOME/.hermes/hermes-agent/venv/bin/python3"
+if [ -f "$UNIT" ] && [ -x "$VPY" ] && ! grep -q '^ExecStart=.*/venv/' "$UNIT"; then
+  ARGS="$(grep -m1 '^ExecStart=' "$UNIT" | sed -E 's/^ExecStart=[^ ]+ //')"
+  mkdir -p /etc/systemd/system/hermes-gateway.service.d
+  printf '[Service]\\nExecStart=\\nExecStart=%s %s\\n' "$VPY" "$ARGS" > /etc/systemd/system/hermes-gateway.service.d/override.conf
+fi
+
+systemctl daemon-reload
+systemctl enable hermes-gateway
+systemctl restart hermes-gateway
+sleep 3
+systemctl status hermes-gateway --no-pager || true
+echo
+echo "Pronto. Mande um oi para o seu bot no Telegram."
 FIM
 bash criar-agente.sh
 `;

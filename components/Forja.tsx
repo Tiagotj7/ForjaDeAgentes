@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { info, textos, type Perfil } from "@/lib/perfis";
-import { gerarScript, lerIds } from "@/lib/script";
+import { gerarScript, ID_MODELO, lerIds } from "@/lib/script";
 
 const perfis = Object.keys(textos) as Perfil[];
 
@@ -11,6 +11,8 @@ export default function Forja() {
   const [perfil, setPerfil] = useState<Perfil>("Assistente pessoal");
   const [regras, setRegras] = useState<Record<Perfil, string>>({ ...textos });
   const [uid, setUid] = useState("");
+  const [aplicado, setAplicado] = useState<string | null>(null);
+  const [erroId, setErroId] = useState("");
   const [aviso, setAviso] = useState("");
   const [script, setScript] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
@@ -18,12 +20,27 @@ export default function Forja() {
 
   const nm = nome.trim() || "Agente";
   const ids = lerIds(uid);
+  const pendente = !!aplicado && ids !== aplicado; // ID mudou depois de aplicar
 
-  // gerado no navegador (usa btoa); também limpa o aviso de "copiado"
+  // gerado no navegador (usa btoa); só usa o ID depois de clicar em "Aplicar ID"
   useEffect(() => {
-    setScript(gerarScript(nome, regras[perfil], ids));
+    setScript(gerarScript(nome, regras[perfil], aplicado));
     setAviso("");
-  }, [nome, regras, perfil, ids]);
+  }, [nome, regras, perfil, aplicado]);
+
+  function aplicarId() {
+    if (!ids) {
+      setAplicado(null);
+      setErroId("ID inválido. Use só números (de 5 a 15 dígitos). Para mais de um, separe com vírgula.");
+      return;
+    }
+    setErroId("");
+    setAplicado(ids);
+  }
+
+  // destaca o ID dentro da linha ID_TELEGRAM do script
+  const linhas = script.split("\n");
+  const alvo = `ID_TELEGRAM='${aplicado ?? ID_MODELO}'`;
 
   const ajustar = useCallback(() => {
     const t = area.current;
@@ -61,7 +78,7 @@ export default function Forja() {
           <ul className="selos">
             <li>Sem senha do servidor no site</li>
             <li>Token digitado só na VPS</li>
-            <li>Roda sem root</li>
+            <li>Instala direto no root</li>
           </ul>
         </div>
         <div className="chat" aria-label="Exemplo de conversa">
@@ -124,11 +141,39 @@ export default function Forja() {
                 Abra o <a href="https://t.me/userinfobot">@userinfobot</a> e copie o número do seu ID.
               </li>
             </ol>
-            <label>
-              Seu ID do Telegram
-              <input id="uid" inputMode="numeric" placeholder="123456789" value={uid} onChange={(e) => setUid(e.target.value)} />
+            <label htmlFor="uid">Seu ID do Telegram</label>
+            <div className="linha-id">
+              <input
+                id="uid"
+                inputMode="numeric"
+                placeholder="123456789"
+                value={uid}
+                aria-invalid={!!erroId}
+                onChange={(e) => {
+                  setUid(e.target.value);
+                  setErroId("");
+                }}
+                onKeyDown={(e) => e.key === "Enter" && aplicarId()}
+              />
+              <button type="button" className="main" id="aplicar" onClick={aplicarId}>
+                Aplicar ID no script
+              </button>
+            </div>
+            {erroId ? (
+              <small className="erro" role="alert">
+                {erroId}
+              </small>
+            ) : aplicado && !pendente ? (
+              <small className="ok" role="status">
+                ✓ ID {aplicado} aplicado no script. Veja a linha destacada no passo 3.
+              </small>
+            ) : pendente ? (
+              <small className="erro" role="status">
+                O ID mudou. Clique em “Aplicar ID no script” para atualizar o código.
+              </small>
+            ) : (
               <small>Só os IDs listados falam com o bot. Para mais de um, separe com vírgula.</small>
-            </label>
+            )}
           </section>
         </div>
 
@@ -138,16 +183,19 @@ export default function Forja() {
               <span className="n">3</span> Instale na VPS
             </h2>
             <p id="status" role="status" aria-live="polite">
-              {aviso || (ids ? "Script pronto." : "Preencha seu ID do Telegram (só números) para liberar o script.")}
+              {aviso ||
+                (aplicado && !pendente
+                  ? "Script pronto, com o seu ID."
+                  : "Digite seu ID do Telegram no passo 2 e clique em “Aplicar ID no script”.")}
             </p>
-            <button type="button" className="main" id="copiar" disabled={!ids} onClick={copiar}>
+            <button type="button" className="main" id="copiar" disabled={!aplicado || pendente} onClick={copiar}>
               Copiar script de instalação
             </button>
             <ol>
               <li>
                 Use uma VPS nova com Ubuntu ou Debian. No seu terminal: <code>ssh root@IP_DA_VPS</code>
               </li>
-              <li>Cole o script copiado e aperte Enter.</li>
+              <li>Cole o script copiado e aperte Enter. Ele instala tudo no root, sem criar outro usuário.</li>
               <li>Cole o token do bot quando for pedido (ele não aparece na tela).</li>
               <li>
                 No menu de modelos, escolha o provedor. Para usar sua conta ChatGPT, escolha{" "}
@@ -163,7 +211,12 @@ export default function Forja() {
                 <span>criar-agente.sh</span>
               </div>
               <pre id="script" ref={bloco} tabIndex={0} aria-label="Script gerado">
-                {script}
+                {linhas.map((l, i) => (
+                  <span key={i}>
+                    {l === alvo && aplicado ? <mark>{l}</mark> : l}
+                    {i < linhas.length - 1 ? "\n" : ""}
+                  </span>
+                ))}
               </pre>
             </div>
           </section>
@@ -172,7 +225,11 @@ export default function Forja() {
             <h2>Se o bot não responder</h2>
             <p>Na VPS, como root:</p>
             <div className="term">
-              <pre>{"journalctl -u hermes-gateway -n 50\nsystemctl status hermes-gateway"}</pre>
+              <pre>{"systemctl status hermes-gateway --no-pager\njournalctl -u hermes-gateway -n 50 --no-pager"}</pre>
+            </div>
+            <p>Para ver o erro ao vivo, pare o serviço e rode em primeiro plano (mande um “oi” ao bot):</p>
+            <div className="term">
+              <pre>{"systemctl stop hermes-gateway\nhermes gateway run"}</pre>
             </div>
           </section>
         </div>

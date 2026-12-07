@@ -24,16 +24,15 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 
 - Cinco perfis prontos (coordenadora, assistente pessoal, programador, servidor e pesquisador), todos editáveis
 - Prévia ilustrativa do agente
-- Script de instalação gerado na hora
+- Script de instalação gerado na hora, com o botão **Aplicar ID no script** que grava o seu ID no código (a linha aparece destacada)
 - Layout responsivo para computador e celular
 
 ## Segurança
 
 - O site **não pede** a senha do servidor nem o token do bot
 - O token é digitado direto na VPS e salvo em `.env` com permissão `600`
-- O agente roda no usuário `hermes`, sem poderes de root
+- O agente roda como **root** (sem criar outro usuário). Ele tem acesso total ao servidor: use uma VPS só para isso
 - Somente os IDs do Telegram informados podem falar com o bot
-- Não rode o instalador de novo em uma VPS onde o agente já foi usado: o root executa arquivos que o usuário `hermes` pode alterar
 
 ## Requisitos
 
@@ -46,7 +45,7 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 
 1. Inicie o projeto (veja abaixo) e abra `http://localhost:3000`.
 2. Escolha o nome e o perfil do agente.
-3. Informe seu ID do Telegram e copie o script.
+3. Digite seu ID do Telegram, clique em **Aplicar ID no script** e copie o script.
 4. Acesse a VPS com `ssh root@IP_DA_VPS`, cole o script e aperte Enter.
 5. Informe o token do bot e escolha o provedor de IA.
 6. Envie uma mensagem para o seu bot.
@@ -78,18 +77,20 @@ Importe o repositório no Vercel. O **Framework Preset** deve ser **Next.js**.
 
 ## O que o script faz
 
-1. Instala os pacotes básicos e cria o usuário `hermes`
-2. Executa o [instalador oficial](https://hermes-agent.nousresearch.com/install.sh)
+1. Instala os pacotes básicos
+2. Executa, como root, o [instalador oficial](https://hermes-agent.nousresearch.com/install.sh)
 3. Grava a personalidade em `~/.hermes/SOUL.md`
 4. Configura o Telegram em `~/.hermes/.env`
 5. Abre a escolha do modelo (`hermes model`)
-6. Instala o gateway como serviço do sistema
+6. Instala o gateway como serviço do sistema (`hermes-gateway`, rodando como root)
 
 ## Solução de problemas
 
 ```bash
-journalctl -u hermes-gateway -n 50
-systemctl status hermes-gateway
+systemctl status hermes-gateway --no-pager
+journalctl -u hermes-gateway -n 50 --no-pager
+# erro ao vivo:
+systemctl stop hermes-gateway && hermes gateway run
 ```
 
 Remova tokens e chaves antes de compartilhar os logs.

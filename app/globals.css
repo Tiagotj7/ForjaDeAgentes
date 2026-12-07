@@ -73,3 +73,12 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--linha);color:
 .painel input{min-width:0;flex:1}
 .painel small{font-size:11px;line-height:1.4}
 footer{padding-bottom:64px}
+
+.linha-id{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.linha-id input{flex:1 1 160px;min-width:0}
+.linha-id button.main{flex:0 0 auto;padding:12px 18px;font-size:14px}
+input[aria-invalid=true]{border-color:#ff7a7a}
+small.ok{color:var(--verde)}
+small.erro{color:#ff9a9a}
+pre mark{background:rgb(47 227 168/.18);color:var(--verde);border-radius:4px;padding:1px 4px;outline:1px solid var(--verde)}
+@media(max-width:420px){.linha-id button.main{flex:1 1 100%}}

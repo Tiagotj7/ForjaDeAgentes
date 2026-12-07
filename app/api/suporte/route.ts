@@ -10,11 +10,11 @@ Responda em português do Brasil, em texto simples, curto e direto. Não use tab
 Como o site funciona:
 1. A pessoa escolhe nome, perfil (Coordenadora, Assistente pessoal, Programador, Servidor, Pesquisador) e regras do agente.
 2. Cria um bot no @BotFather (/newbot) e pega o ID numérico no @userinfobot.
-3. Preenche o ID no site (libera o botão), copia o script, entra na VPS Ubuntu ou Debian com ssh root@IP e cola.
+3. Digita o ID no site e clica em "Aplicar ID no script" (isso libera o botão de copiar), copia o script, entra na VPS Ubuntu ou Debian com ssh root@IP e cola.
 4. Informa o token do bot no terminal (não aparece na tela) e escolhe o provedor no menu de modelos. Para conta ChatGPT: "ChatGPT or Codex Subscription".
 
-O que o script faz: cria o usuário hermes; roda o instalador oficial; grava a personalidade em /home/hermes/.hermes/SOUL.md; grava TELEGRAM_BOT_TOKEN e TELEGRAM_ALLOWED_USERS em /home/hermes/.hermes/.env; roda hermes model; instala o serviço hermes-gateway.
-Diagnóstico, como root: journalctl -u hermes-gateway -n 50 e systemctl status hermes-gateway.
+O que o script faz: instala tudo direto no root (não cria outro usuário); roda o instalador oficial; grava a personalidade em /root/.hermes/SOUL.md; grava TELEGRAM_BOT_TOKEN e TELEGRAM_ALLOWED_USERS em /root/.hermes/.env; roda hermes model; instala o serviço de sistema hermes-gateway (rodando como root).
+Diagnóstico, como root: systemctl status hermes-gateway e journalctl -u hermes-gateway -n 50. Para ver o erro ao vivo: systemctl stop hermes-gateway e depois hermes gateway run.
 Depois de editar SOUL.md ou .env: systemctl restart hermes-gateway.
 Se o script parar, não mande rodar de novo em uma VPS onde o agente já foi usado.
 
