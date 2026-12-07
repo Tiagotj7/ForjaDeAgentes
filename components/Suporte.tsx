@@ -79,7 +79,7 @@ export default function Suporte() {
               Enviar
             </button>
           </form>
-          <small>A IA pode errar. Não envie senhas nem tokens. As mensagens são processadas pela Groq.</small>
+          <small>A IA pode errar. Não envie senhas nem tokens. As mensagens são processadas por um serviço de IA externo.</small>
         </div>
       )}
       <button type="button" className="main abrir" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>

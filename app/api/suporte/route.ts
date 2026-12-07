@@ -1,6 +1,8 @@
 import { ocultarSegredos } from "@/lib/segredos";
 
-const MODELO = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+// Qualquer provedor com API no formato OpenAI. Padrão: Google Gemini (plano gratuito).
+const URL_API = process.env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai";
+const MODELO = process.env.LLM_MODEL || "gemini-2.5-flash";
 
 const INSTRUCOES = `Você é o suporte do site Forja de Agentes, um guia não oficial para instalar o Hermes Agent (da Nous Research) com Telegram em uma VPS.
 Responda em português do Brasil, em texto simples, curto e direto. Não use tabelas nem títulos.
@@ -32,7 +34,7 @@ function excedeu(ip: string) {
 const erro = (mensagem: string, status: number) => Response.json({ erro: mensagem }, { status });
 
 export async function POST(req: Request) {
-  const chave = process.env.GROQ_API_KEY;
+  const chave = process.env.LLM_API_KEY;
   if (!chave) return erro("O suporte ainda não foi configurado.", 503);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
@@ -48,21 +50,19 @@ export async function POST(req: Request) {
   if (mensagens.at(-1)?.role !== "user") return erro("Escreva uma pergunta.", 400);
 
   try {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const r = await fetch(`${URL_API.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODELO,
         messages: [{ role: "system", content: INSTRUCOES }, ...mensagens],
-        max_completion_tokens: 900,
-        reasoning_effort: "low",
-        include_reasoning: false,
+        max_tokens: 1500,
       }),
       signal: AbortSignal.timeout(20_000),
     });
     if (r.status === 429) return erro("O limite gratuito foi atingido. Tente mais tarde.", 429);
     if (!r.ok) {
-      console.error("Groq", r.status, await r.text());
+      console.error("LLM", r.status, await r.text());
       return erro("O suporte está indisponível agora.", 502);
     }
     const resposta: string | undefined = (await r.json()).choices?.[0]?.message?.content?.trim();
