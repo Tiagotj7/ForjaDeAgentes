@@ -81,6 +81,15 @@ A chave fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` e nunca envie o 
 
 Importe o repositório no Vercel. O **Framework Preset** deve ser **Next.js**.
 
+## Preparo automático da VPS
+
+Em uma VPS **Ubuntu** nova, o script (modo terminal e instalador automático) roda antes um preparo, definido em `lib/preparo.ts`: Docker, Node 22, Python (venv em `/opt/agents-venv`), ffmpeg, ImageMagick, Inkscape, OCR, Playwright com Chromium, Codex, Claude Code, GitHub CLI, firewall `ufw` (mantendo a porta do SSH) e `fail2ban`. Leva vários minutos e precisa de pelo menos 10 GB livres.
+
+- É pulado se `/var/lib/forja/preparado` existir, se Docker, Node, Codex e Claude Code já estiverem instalados, se o sistema não for Ubuntu ou se houver pouco disco.
+- Se o preparo falhar, a instalação do agente continua mesmo assim.
+- O Hermes continua sendo instalado só pelo script oficial.
+- Mais software no servidor significa mais superfície de ataque, e o agente roda como root: use uma VPS só para isso.
+
 ## O que o script faz
 
 1. Instala os pacotes básicos

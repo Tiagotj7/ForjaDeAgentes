@@ -1,3 +1,4 @@
+import { blocoPreparo } from "@/lib/preparo";
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 
 /** Texto que aparece no script enquanto o ID ainda não foi aplicado. */
@@ -39,6 +40,7 @@ ID_TELEGRAM='${ids ?? ID_MODELO}'
 TOKEN_BOT='${token ?? ""}'
 export PATH="$HOME/.local/bin:$PATH"
 
+${blocoPreparo()}
 echo ">> Preparando o servidor"
 apt-get update && apt-get install -y git curl ca-certificates xz-utils
 

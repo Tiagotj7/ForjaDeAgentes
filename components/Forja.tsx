@@ -291,7 +291,7 @@ export default function Forja({ instalador = false }: { instalador?: boolean }) 
               <li>
                 Use uma VPS nova com Ubuntu ou Debian. No seu terminal: <code>ssh root@IP_DA_VPS</code>
               </li>
-              <li>Cole o script copiado e aperte Enter. Ele instala tudo no root, sem criar outro usuário.</li>
+              <li>Cole o script copiado e aperte Enter. Em uma VPS Ubuntu nova, ele antes prepara as ferramentas base (leva vários minutos). Depois instala tudo no root, sem criar outro usuário.</li>
               <li>Se não aplicou o token no site, cole o token do bot quando for pedido (ele não aparece na tela).</li>
               <li>
                 No menu de modelos, escolha o provedor. Para usar sua conta ChatGPT, escolha{" "}

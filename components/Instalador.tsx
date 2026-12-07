@@ -35,7 +35,7 @@ export default function Instalador({ nome, regras, ids, token, pronto }: Props) 
         if (d.erro) { setErro(d.erro); setFase("erro"); return; }
       } catch {
         // a VPS pode reiniciar conexões durante a instalação: tenta de novo
-        if (++falhas >= 8) { setErro("Perdi a conexão com a VPS. Confira se ela está ligada e tente de novo."); setFase("erro"); return; }
+        if (++falhas >= 45) { setErro("Perdi a conexão com a VPS. Confira se ela está ligada e tente de novo."); setFase("erro"); return; }
       }
     }
   }

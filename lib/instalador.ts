@@ -1,3 +1,4 @@
+import { blocoPreparo } from "@/lib/preparo";
 import { gerarAlma } from "@/lib/script";
 
 export type Pedido = { nome: string; regras: string; ids: string; token: string; chave: string; modelo: string };
@@ -8,7 +9,7 @@ const b64 = (s: string) => Buffer.from(s, "utf-8").toString("base64");
 export function gerarInstalador(p: Pedido): string {
   return `#!/usr/bin/env bash
 set -Eeuo pipefail
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 D=/root/forja; L=$D/progresso.log
 etapa(){ echo "@@ETAPA|$1|6|$2" >> "$L"; }
 trap 'echo "@@ERRO|Falhou na linha $LINENO. Veja /root/forja/saida.log" >> "$L"' ERR
@@ -17,7 +18,8 @@ ID='${p.ids}'; TOKEN='${p.token}'; CHAVE='${p.chave}'; MODELO='${p.modelo}'
 rm -f "$0"
 export PATH="$HOME/.local/bin:$PATH"
 
-etapa 1 "Preparando o servidor"
+etapa 1 "Preparando o servidor (em VPS nova pode levar vários minutos)"
+${blocoPreparo(true)}
 apt-get update -y && apt-get install -y git curl ca-certificates xz-utils
 
 etapa 2 "Instalando o Hermes"
