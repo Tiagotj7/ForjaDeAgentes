@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Instalador from "@/components/Instalador";
 import { info, textos, type Perfil } from "@/lib/perfis";
-import { gerarScript, ID_MODELO, lerIds, lerToken } from "@/lib/script";
+import { gerarScript, ID_MODELO, lerIds, lerToken, linhaAgente } from "@/lib/script";
 
 const perfis = Object.keys(textos) as Perfil[];
 
-export default function Forja() {
+export default function Forja({ instalador = false }: { instalador?: boolean }) {
   const [nome, setNome] = useState("Nova");
   const [perfil, setPerfil] = useState<Perfil>("Assistente pessoal");
   const [regras, setRegras] = useState<Record<Perfil, string>>({ ...textos });
+  // nome, função e regras já aplicados no script (o botão do passo 1 atualiza isto)
+  const [ap, setAp] = useState({ nome: "Nova", perfil: "Assistente pessoal" as Perfil, regras: textos["Assistente pessoal"] as string });
   const [uid, setUid] = useState("");
   const [aplicado, setAplicado] = useState<string | null>(null);
   const [erroId, setErroId] = useState("");
@@ -25,15 +28,20 @@ export default function Forja() {
   const nm = nome.trim() || "Agente";
   const ids = lerIds(uid);
   const pendente = !!aplicado && ids !== aplicado; // ID mudou depois de aplicar
+  const pendenteAlma = nome.trim() !== ap.nome.trim() || perfil !== ap.perfil || regras[perfil] !== ap.regras;
   const tkLido = lerToken(tk);
   // token digitado mas ainda não aplicado (ou alterado depois de aplicar)
   const pendenteTk = tkAplicado ? tkLido !== tkAplicado : tk.trim() !== "";
 
   // gerado no navegador (usa btoa); só usa o ID depois de clicar em "Aplicar ID"
   useEffect(() => {
-    setScript(gerarScript(nome, regras[perfil], aplicado, tkAplicado));
+    setScript(gerarScript(ap.nome, ap.regras, aplicado, tkAplicado, ap.perfil));
     setAviso("");
-  }, [nome, regras, perfil, aplicado, tkAplicado]);
+  }, [ap, aplicado, tkAplicado]);
+
+  function aplicarAlma() {
+    setAp({ nome, perfil, regras: regras[perfil] });
+  }
 
   function aplicarId() {
     if (!ids) {
@@ -63,6 +71,7 @@ export default function Forja() {
   // destaca o ID e o token dentro da linha ID_TELEGRAM do script
   const linhas = script.split("\n");
   const alvo = `ID_TELEGRAM='${aplicado ?? ID_MODELO}'`;
+  const alvoAlma = linhaAgente(ap.nome, ap.perfil);
   const alvoTk = `TOKEN_BOT='${tkAplicado ?? ""}'`;
 
   const ajustar = useCallback(() => {
@@ -99,8 +108,8 @@ export default function Forja() {
           </h1>
           <p className="sub">Defina a personalidade, conecte o Telegram e instale na sua VPS com um único script.</p>
           <ul className="selos">
-            <li>Sem senha do servidor no site</li>
-            <li>Token opcional no site (fica só no seu navegador)</li>
+            <li>{instalador ? "Instalador automático: a senha da VPS passa pelo servidor do site, só durante a instalação" : "O gerador roda no seu navegador: o que você digita nele não é enviado ao site"}</li>
+            <li>{instalador ? "Pelo terminal, o token fica só no seu navegador" : "Token opcional no site (fica só no seu navegador)"}</li>
             <li>Instala direto no root</li>
           </ul>
         </div>
@@ -149,6 +158,14 @@ export default function Forja() {
                 onChange={(e) => setRegras({ ...regras, [perfil]: e.target.value })}
               />
             </label>
+            <button type="button" className="main" id="aplicar-alma" disabled={!pendenteAlma} onClick={aplicarAlma}>
+              {pendenteAlma ? "Aplicar nome e função no script" : "✓ Nome e função aplicados no script"}
+            </button>
+            <small className={pendenteAlma ? "erro" : "ok"} role="status">
+              {pendenteAlma
+                ? "Você mudou o nome, a função ou as regras. Clique no botão para atualizar o código."
+                : `Aplicado: ${ap.nome.trim() || "Agente"} · ${ap.perfil}. Veja a linha destacada no passo 3.`}
+            </small>
           </section>
 
           <section className="card">
@@ -234,27 +251,40 @@ export default function Forja() {
               </small>
             ) : (
               <small>
-                O token fica só no seu navegador e não é enviado a nenhum servidor. Se deixar em branco, o script pede o
-                token na VPS.
+                {instalador
+                  ? "No modo por terminal, o token fica só no seu navegador. No instalador automático, ele é enviado ao servidor do site para instalar. "
+                  : "O token fica só no seu navegador e não é enviado a nenhum servidor. "}
+                Se deixar em branco, o script pede o token na VPS.
               </small>
             )}
           </section>
         </div>
 
         <div className="col">
+          {instalador && (
+            <Instalador
+              nome={ap.nome}
+              regras={ap.regras}
+              ids={aplicado}
+              token={tkAplicado}
+              pronto={!!aplicado && !!tkAplicado && !pendente && !pendenteTk && !pendenteAlma}
+            />
+          )}
           <section className="card">
             <h2>
-              <span className="n">3</span> Instale na VPS
+              <span className="n">↳</span> Ou instale pelo terminal
             </h2>
             <p id="status" role="status" aria-live="polite">
               {aviso ||
-                (aplicado && !pendente && !pendenteTk
+                (pendenteAlma
+                  ? "Clique em “Aplicar nome e função no script” no passo 1."
+                  : aplicado && !pendente && !pendenteTk
                   ? tkAplicado
                     ? "Script pronto, com o seu ID e o token."
                     : "Script pronto, com o seu ID. O token será pedido na VPS."
                   : "Digite seu ID do Telegram no passo 2 e clique em “Aplicar ID no script”.")}
             </p>
-            <button type="button" className="main" id="copiar" disabled={!aplicado || pendente || pendenteTk} onClick={copiar}>
+            <button type="button" className="main" id="copiar" disabled={!aplicado || pendente || pendenteTk || pendenteAlma} onClick={copiar}>
               Copiar script de instalação
             </button>
             <ol>
@@ -279,7 +309,7 @@ export default function Forja() {
               <pre id="script" ref={bloco} tabIndex={0} aria-label="Script gerado">
                 {linhas.map((l, i) => (
                   <span key={i}>
-                    {(l === alvo && aplicado) || (l === alvoTk && tkAplicado) ? <mark>{l}</mark> : l}
+                    {l === alvoAlma || (l === alvo && aplicado) || (l === alvoTk && tkAplicado) ? <mark>{l}</mark> : l}
                     {i < linhas.length - 1 ? "\n" : ""}
                   </span>
                 ))}

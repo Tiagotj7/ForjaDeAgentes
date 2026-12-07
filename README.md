@@ -29,11 +29,16 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 
 ## Segurança
 
-- O site **não pede** a senha do servidor
-- O token do bot é **opcional** no site: fica só na memória do navegador e não é enviado a nenhum servidor. Se preferir, deixe em branco e digite o token direto na VPS
-- O token é salvo em `.env` com permissão `600`; o script remove o `criar-agente.sh` ao terminar com sucesso
-- O agente roda como **root** (sem criar outro usuário). Ele tem acesso total ao servidor: use uma VPS só para isso
-- Somente os IDs do Telegram informados podem falar com o bot
+- **Modo por terminal (padrão):** o gerador roda inteiro no navegador. Nome, ID e token do bot não são enviados ao servidor do site, nem salvos.
+- **Instalador automático (desligado por padrão):** só funciona com `INSTALADOR_ATIVO=true`. Ele pede o IP e a senha de root da VPS e roda a instalação por SSH a partir do servidor do site (função da Vercel). A senha, o token e a chave **passam pelo servidor** durante a instalação. O código não os salva nem registra, mas quem opera o site tecnicamente conseguiria vê-los. Use uma VPS nova e troque a senha depois.
+  - Impressão digital do servidor (opcional): se informada, a instalação é cancelada caso não confira. A impressão vista na instalação é exigida nas consultas de andamento.
+  - O script de instalação se apaga da VPS assim que começa, então token e chave não ficam em disco se algo falhar.
+  - Limite de tentativas por IP e por VPS; só aceita requisições vindas do próprio site; só IPv4 público.
+- **Chat de suporte:** as mensagens são enviadas ao Google (Gemini) para gerar a resposta. O site apaga tokens, chaves, IPs e senhas do texto antes de enviar, mas não é infalível. Não registra o conteúdo das conversas.
+- **Cabeçalhos HTTP:** CSP restritiva, `X-Frame-Options`, `Referrer-Policy: no-referrer`, HSTS e respostas da API sem cache.
+- O token no servidor da VPS é salvo em `.env` com permissão `600`.
+- O agente roda como **root** (sem criar outro usuário). Ele tem acesso total ao servidor: use uma VPS só para isso.
+- Somente os IDs do Telegram informados podem falar com o bot.
 
 ## Requisitos
 
@@ -45,7 +50,7 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 ## Como usar
 
 1. Inicie o projeto (veja abaixo) e abra `http://localhost:3000`.
-2. Escolha o nome e o perfil do agente.
+2. Escolha o nome e o perfil do agente e clique em **Aplicar nome e função no script**.
 3. Digite seu ID do Telegram e clique em **Aplicar ID no script**. Opcionalmente, cole o token do bot e clique em **Aplicar token no script**. Depois copie o script.
 4. Acesse a VPS com `ssh root@IP_DA_VPS`, cole o script e aperte Enter.
 5. Se não aplicou o token no site, informe-o quando o script pedir. Escolha o provedor de IA.
@@ -64,13 +69,13 @@ Para a versão de produção: `npm run build` e `npm start`.
 
 ## Suporte com IA
 
-O chat usa o plano gratuito da [Groq](https://console.groq.com). Os limites dependem da sua conta.
+O chat usa qualquer API no formato OpenAI. O padrão é o plano gratuito do [Google Gemini](https://aistudio.google.com/apikey).
 
-1. Crie uma chave em [console.groq.com/keys](https://console.groq.com/keys).
-2. Copie `.env.example` para `.env.local` e preencha `GROQ_API_KEY`.
-3. No Vercel, adicione a mesma variável em **Settings → Environment Variables** e faça um novo deploy.
+1. Crie uma chave em [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Copie `.env.example` para `.env.local` e preencha `LLM_API_KEY`.
+3. Na Vercel, adicione a mesma variável em **Settings → Environment Variables** e faça um novo deploy.
 
-A chave fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` e não envie o `.env.local` ao GitHub. As mensagens do chat são processadas pela Groq.
+A chave fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` e nunca envie o `.env.local` ao GitHub nem dentro de um zip.
 
 ## Publicar com Vercel
 

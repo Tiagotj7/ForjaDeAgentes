@@ -9,15 +9,27 @@ export function lerIds(valor: string): string | null {
   return /^\d{5,15}(,\d{5,15})*$/.test(ids) ? ids : null;
 }
 
+/** Linha de comentário (visível no script) com o nome e a função aplicados. */
+export function linhaAgente(nome: string, funcao: string): string {
+  const limpo = (t: string) => t.replace(/[\r\n]+/g, " ").trim();
+  return `# Agente: ${limpo(nome) || "Agente"} | Função: ${limpo(funcao) || "-"}`;
+}
+
 /** Token do bot (BotFather) sem espaços, ou null se o formato for inválido. */
 export function lerToken(valor: string): string | null {
   const t = valor.replace(/\s/g, "");
   return /^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(t) ? t : null;
 }
 
-export function gerarScript(nome: string, regras: string, ids: string | null, token: string | null = null): string {
+/** Conteúdo do SOUL.md (personalidade do agente). */
+export function gerarAlma(nome: string, regras: string): string {
   const nm = nome.trim() || "Agente";
-  const alma = `# ${nm}\n\nSeu nome é ${nm}. Responda em português do Brasil.\n\n${regras.trim()}\n`;
+  return `# ${nm}\n\nSeu nome é ${nm}. Responda em português do Brasil.\n\n${regras.trim()}\n`;
+}
+
+export function gerarScript(nome: string, regras: string, ids: string | null, token: string | null = null, funcao = ""): string {
+  const nm = nome.trim() || "Agente";
+  const alma = gerarAlma(nm, regras);
   return `cat > criar-agente.sh <<'FIM'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -37,6 +49,7 @@ command -v hermes >/dev/null || { echo "Hermes não foi encontrado em $HOME/.loc
 
 echo ">> Gravando a personalidade"
 mkdir -p "$HOME/.hermes"
+${linhaAgente(nm, funcao)}
 echo '${b64(alma)}' | base64 -d > "$HOME/.hermes/SOUL.md"
 
 echo ">> Ligando o Telegram"

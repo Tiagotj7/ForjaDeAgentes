@@ -79,7 +79,7 @@ export default function Suporte() {
               Enviar
             </button>
           </form>
-          <small>A IA pode errar. Não envie senhas nem tokens. As mensagens são processadas por um serviço de IA externo.</small>
+          <small>A IA pode errar. Não envie senhas, tokens nem IPs (o site tenta apagá-los, mas não confie nisso). As mensagens são enviadas ao Google (Gemini) para gerar a resposta.</small>
         </div>
       )}
       <button type="button" className="main abrir" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>

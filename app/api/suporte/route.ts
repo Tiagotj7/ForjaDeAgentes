@@ -1,4 +1,5 @@
 import { ocultarSegredos } from "@/lib/segredos";
+import { protegerRota } from "@/lib/seguranca";
 
 // Qualquer provedor com API no formato OpenAI. Padrão: Google Gemini (plano gratuito).
 const URL_API = process.env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai";
@@ -10,7 +11,7 @@ Responda em português do Brasil, em texto simples, curto e direto. Não use tab
 Como o site funciona:
 1. A pessoa escolhe nome, perfil (Coordenadora, Assistente pessoal, Programador, Servidor, Pesquisador) e regras do agente.
 2. Cria um bot no @BotFather (/newbot) e pega o ID numérico no @userinfobot.
-3. Digita o ID no site e clica em "Aplicar ID no script" (isso libera o botão de copiar), opcionalmente cola o token do bot e clica em "Aplicar token no script" (se não fizer, o script pede o token na VPS), copia o script, entra na VPS Ubuntu ou Debian com ssh root@IP e cola.
+3. Escolhe o nome e a função e clica em "Aplicar nome e função no script"; digita o ID no site e clica em "Aplicar ID no script" (isso libera o botão de copiar), opcionalmente cola o token do bot e clica em "Aplicar token no script" (se não fizer, o script pede o token na VPS), copia o script, entra na VPS Ubuntu ou Debian com ssh root@IP e cola.
 4. Informa o token do bot no terminal (não aparece na tela) e escolhe o provedor no menu de modelos. Para conta ChatGPT: "ChatGPT or Codex Subscription".
 
 O que o script faz: instala tudo direto no root (não cria outro usuário); roda o instalador oficial; grava a personalidade em /root/.hermes/SOUL.md; grava TELEGRAM_BOT_TOKEN e TELEGRAM_ALLOWED_USERS em /root/.hermes/.env; roda hermes model; instala o serviço de sistema hermes-gateway (rodando como root).
@@ -20,17 +21,6 @@ Se o script parar, não mande rodar de novo em uma VPS onde o agente já foi usa
 
 Regras: nunca peça senha, token ou chave. Se não souber, diga e indique https://hermes-agent.nousresearch.com/docs/. Recuse assuntos sem relação com o site, o Hermes, a VPS ou o Telegram.`;
 
-// ponytail: limite em memória, vale por instância. Para limite global, use um armazenamento externo.
-const acessos = new Map<string, number[]>();
-function excedeu(ip: string) {
-  const agora = Date.now();
-  if (acessos.size > 5000) acessos.clear();
-  const recentes = (acessos.get(ip) ?? []).filter((t) => agora - t < 60_000);
-  recentes.push(agora);
-  acessos.set(ip, recentes);
-  return recentes.length > 6;
-}
-
 const erro = (mensagem: string, status: number) => Response.json({ erro: mensagem }, { status });
 
 export async function POST(req: Request) {
@@ -38,8 +28,8 @@ export async function POST(req: Request) {
   const chave = process.env.LLM_API_KEY?.trim().replace(/^["']+|["']+$/g, "").trim();
   if (!chave) return erro("O suporte ainda não foi configurado.", 503);
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (excedeu(ip)) return erro("Muitas mensagens. Espere um minuto.", 429);
+  const bloqueio = await protegerRota(req, "suporte", 6, 60);
+  if (bloqueio) return bloqueio;
 
   const corpo = await req.json().catch(() => null);
   const lista: unknown[] = Array.isArray(corpo?.mensagens) ? corpo.mensagens.slice(-8) : [];
@@ -63,13 +53,13 @@ export async function POST(req: Request) {
     });
     if (r.status === 429) return erro("O limite gratuito foi atingido. Tente mais tarde.", 429);
     if (!r.ok) {
-      console.error("LLM", r.status, `chave: ${chave.length} caracteres, começa com ${chave.slice(0, 4)}`, await r.text());
+      console.error("LLM", r.status, (await r.text()).slice(0, 200)); // nunca registra a chave nem as mensagens
       return erro("O suporte está indisponível agora.", 502);
     }
     const resposta: string | undefined = (await r.json()).choices?.[0]?.message?.content?.trim();
     return resposta ? Response.json({ resposta }) : erro("Não consegui responder. Tente reformular.", 502);
   } catch (e) {
-    console.error(e);
+    console.error("LLM falhou", e instanceof Error ? e.name : "erro");
     return erro("O suporte está indisponível agora.", 502);
   }
 }
