@@ -34,7 +34,8 @@ function excedeu(ip: string) {
 const erro = (mensagem: string, status: number) => Response.json({ erro: mensagem }, { status });
 
 export async function POST(req: Request) {
-  const chave = process.env.LLM_API_KEY;
+  // remove espaços, quebras de linha e aspas coladas junto com a chave
+  const chave = process.env.LLM_API_KEY?.trim().replace(/^["']+|["']+$/g, "").trim();
   if (!chave) return erro("O suporte ainda não foi configurado.", 503);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
     });
     if (r.status === 429) return erro("O limite gratuito foi atingido. Tente mais tarde.", 429);
     if (!r.ok) {
-      console.error("LLM", r.status, await r.text());
+      console.error("LLM", r.status, `chave: ${chave.length} caracteres, começa com ${chave.slice(0, 4)}`, await r.text());
       return erro("O suporte está indisponível agora.", 502);
     }
     const resposta: string | undefined = (await r.json()).choices?.[0]?.message?.content?.trim();
