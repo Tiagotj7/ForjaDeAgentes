@@ -9,7 +9,13 @@ export function lerIds(valor: string): string | null {
   return /^\d{5,15}(,\d{5,15})*$/.test(ids) ? ids : null;
 }
 
-export function gerarScript(nome: string, regras: string, ids: string | null): string {
+/** Token do bot (BotFather) sem espaços, ou null se o formato for inválido. */
+export function lerToken(valor: string): string | null {
+  const t = valor.replace(/\s/g, "");
+  return /^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(t) ? t : null;
+}
+
+export function gerarScript(nome: string, regras: string, ids: string | null, token: string | null = null): string {
   const nm = nome.trim() || "Agente";
   const alma = `# ${nm}\n\nSeu nome é ${nm}. Responda em português do Brasil.\n\n${regras.trim()}\n`;
   return `cat > criar-agente.sh <<'FIM'
@@ -18,6 +24,7 @@ set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Entre como root."; exit 1; }
 
 ID_TELEGRAM='${ids ?? ID_MODELO}'
+TOKEN_BOT='${token ?? ""}'
 export PATH="$HOME/.local/bin:$PATH"
 
 echo ">> Preparando o servidor"
@@ -33,7 +40,10 @@ mkdir -p "$HOME/.hermes"
 echo '${b64(alma)}' | base64 -d > "$HOME/.hermes/SOUL.md"
 
 echo ">> Ligando o Telegram"
-read -rsp "Cole o token do bot e aperte Enter: " TOKEN </dev/tty; echo
+TOKEN="$TOKEN_BOT"
+if [ -z "$TOKEN" ]; then
+  read -rsp "Cole o token do bot e aperte Enter: " TOKEN </dev/tty; echo
+fi
 [ -n "$TOKEN" ] || { echo "Token vazio. Rode: bash criar-agente.sh"; exit 1; }
 ENV="$HOME/.hermes/.env"
 touch "$ENV"; chmod 600 "$ENV"
@@ -65,6 +75,6 @@ systemctl status hermes-gateway --no-pager || true
 echo
 echo "Pronto. Mande um oi para o seu bot no Telegram."
 FIM
-bash criar-agente.sh
+bash criar-agente.sh && rm -f criar-agente.sh
 `;
 }

@@ -29,8 +29,9 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 
 ## Segurança
 
-- O site **não pede** a senha do servidor nem o token do bot
-- O token é digitado direto na VPS e salvo em `.env` com permissão `600`
+- O site **não pede** a senha do servidor
+- O token do bot é **opcional** no site: fica só na memória do navegador e não é enviado a nenhum servidor. Se preferir, deixe em branco e digite o token direto na VPS
+- O token é salvo em `.env` com permissão `600`; o script remove o `criar-agente.sh` ao terminar com sucesso
 - O agente roda como **root** (sem criar outro usuário). Ele tem acesso total ao servidor: use uma VPS só para isso
 - Somente os IDs do Telegram informados podem falar com o bot
 
@@ -45,9 +46,9 @@ O Forja de Agentes é uma aplicação Next.js que gera um script de instalação
 
 1. Inicie o projeto (veja abaixo) e abra `http://localhost:3000`.
 2. Escolha o nome e o perfil do agente.
-3. Digite seu ID do Telegram, clique em **Aplicar ID no script** e copie o script.
+3. Digite seu ID do Telegram e clique em **Aplicar ID no script**. Opcionalmente, cole o token do bot e clique em **Aplicar token no script**. Depois copie o script.
 4. Acesse a VPS com `ssh root@IP_DA_VPS`, cole o script e aperte Enter.
-5. Informe o token do bot e escolha o provedor de IA.
+5. Se não aplicou o token no site, informe-o quando o script pedir. Escolha o provedor de IA.
 6. Envie uma mensagem para o seu bot.
 
 ## Rodar localmente

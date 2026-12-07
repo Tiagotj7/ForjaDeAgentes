@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { info, textos, type Perfil } from "@/lib/perfis";
-import { gerarScript, ID_MODELO, lerIds } from "@/lib/script";
+import { gerarScript, ID_MODELO, lerIds, lerToken } from "@/lib/script";
 
 const perfis = Object.keys(textos) as Perfil[];
 
@@ -13,6 +13,10 @@ export default function Forja() {
   const [uid, setUid] = useState("");
   const [aplicado, setAplicado] = useState<string | null>(null);
   const [erroId, setErroId] = useState("");
+  const [tk, setTk] = useState("");
+  const [tkAplicado, setTkAplicado] = useState<string | null>(null);
+  const [erroTk, setErroTk] = useState("");
+  const [verTk, setVerTk] = useState(false);
   const [aviso, setAviso] = useState("");
   const [script, setScript] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
@@ -21,12 +25,15 @@ export default function Forja() {
   const nm = nome.trim() || "Agente";
   const ids = lerIds(uid);
   const pendente = !!aplicado && ids !== aplicado; // ID mudou depois de aplicar
+  const tkLido = lerToken(tk);
+  // token digitado mas ainda não aplicado (ou alterado depois de aplicar)
+  const pendenteTk = tkAplicado ? tkLido !== tkAplicado : tk.trim() !== "";
 
   // gerado no navegador (usa btoa); só usa o ID depois de clicar em "Aplicar ID"
   useEffect(() => {
-    setScript(gerarScript(nome, regras[perfil], aplicado));
+    setScript(gerarScript(nome, regras[perfil], aplicado, tkAplicado));
     setAviso("");
-  }, [nome, regras, perfil, aplicado]);
+  }, [nome, regras, perfil, aplicado, tkAplicado]);
 
   function aplicarId() {
     if (!ids) {
@@ -38,9 +45,25 @@ export default function Forja() {
     setAplicado(ids);
   }
 
-  // destaca o ID dentro da linha ID_TELEGRAM do script
+  function aplicarToken() {
+    if (!tk.trim()) {
+      setTkAplicado(null);
+      setErroTk("");
+      return;
+    }
+    if (!tkLido) {
+      setTkAplicado(null);
+      setErroTk("Token inválido. Copie inteiro do @BotFather, no formato 123456789:AAH...");
+      return;
+    }
+    setErroTk("");
+    setTkAplicado(tkLido);
+  }
+
+  // destaca o ID e o token dentro da linha ID_TELEGRAM do script
   const linhas = script.split("\n");
   const alvo = `ID_TELEGRAM='${aplicado ?? ID_MODELO}'`;
+  const alvoTk = `TOKEN_BOT='${tkAplicado ?? ""}'`;
 
   const ajustar = useCallback(() => {
     const t = area.current;
@@ -77,7 +100,7 @@ export default function Forja() {
           <p className="sub">Defina a personalidade, conecte o Telegram e instale na sua VPS com um único script.</p>
           <ul className="selos">
             <li>Sem senha do servidor no site</li>
-            <li>Token digitado só na VPS</li>
+            <li>Token opcional no site (fica só no seu navegador)</li>
             <li>Instala direto no root</li>
           </ul>
         </div>
@@ -134,8 +157,8 @@ export default function Forja() {
             </h2>
             <ol>
               <li>
-                Abra o <a href="https://t.me/BotFather">@BotFather</a>, envie <code>/newbot</code> e guarde o token. O
-                script vai pedir esse token no servidor.
+                Abra o <a href="https://t.me/BotFather">@BotFather</a>, envie <code>/newbot</code> e copie o token da
+                API HTTP.
               </li>
               <li>
                 Abra o <a href="https://t.me/userinfobot">@userinfobot</a> e copie o número do seu ID.
@@ -174,6 +197,47 @@ export default function Forja() {
             ) : (
               <small>Só os IDs listados falam com o bot. Para mais de um, separe com vírgula.</small>
             )}
+            <label htmlFor="tk">Token do bot (API HTTP) — opcional</label>
+            <div className="linha-id">
+              <input
+                id="tk"
+                type={verTk ? "text" : "password"}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="123456789:AAH..."
+                value={tk}
+                aria-invalid={!!erroTk}
+                onChange={(e) => {
+                  setTk(e.target.value);
+                  setErroTk("");
+                }}
+                onKeyDown={(e) => e.key === "Enter" && aplicarToken()}
+              />
+              <button type="button" id="ver-token" onClick={() => setVerTk(!verTk)} aria-pressed={verTk}>
+                {verTk ? "Ocultar" : "Mostrar"}
+              </button>
+              <button type="button" className="main" id="aplicar-token" onClick={aplicarToken}>
+                Aplicar token no script
+              </button>
+            </div>
+            {erroTk ? (
+              <small className="erro" role="alert">
+                {erroTk}
+              </small>
+            ) : tkAplicado && !pendenteTk ? (
+              <small className="ok" role="status">
+                ✓ Token aplicado no script. O script não vai pedir o token na VPS.
+              </small>
+            ) : pendenteTk ? (
+              <small className="erro" role="status">
+                Clique em “Aplicar token no script” para atualizar o código.
+              </small>
+            ) : (
+              <small>
+                O token fica só no seu navegador e não é enviado a nenhum servidor. Se deixar em branco, o script pede o
+                token na VPS.
+              </small>
+            )}
           </section>
         </div>
 
@@ -184,11 +248,13 @@ export default function Forja() {
             </h2>
             <p id="status" role="status" aria-live="polite">
               {aviso ||
-                (aplicado && !pendente
-                  ? "Script pronto, com o seu ID."
+                (aplicado && !pendente && !pendenteTk
+                  ? tkAplicado
+                    ? "Script pronto, com o seu ID e o token."
+                    : "Script pronto, com o seu ID. O token será pedido na VPS."
                   : "Digite seu ID do Telegram no passo 2 e clique em “Aplicar ID no script”.")}
             </p>
-            <button type="button" className="main" id="copiar" disabled={!aplicado || pendente} onClick={copiar}>
+            <button type="button" className="main" id="copiar" disabled={!aplicado || pendente || pendenteTk} onClick={copiar}>
               Copiar script de instalação
             </button>
             <ol>
@@ -196,7 +262,7 @@ export default function Forja() {
                 Use uma VPS nova com Ubuntu ou Debian. No seu terminal: <code>ssh root@IP_DA_VPS</code>
               </li>
               <li>Cole o script copiado e aperte Enter. Ele instala tudo no root, sem criar outro usuário.</li>
-              <li>Cole o token do bot quando for pedido (ele não aparece na tela).</li>
+              <li>Se não aplicou o token no site, cole o token do bot quando for pedido (ele não aparece na tela).</li>
               <li>
                 No menu de modelos, escolha o provedor. Para usar sua conta ChatGPT, escolha{" "}
                 <code>ChatGPT or Codex Subscription</code>, abra o link e digite o código.
@@ -213,7 +279,7 @@ export default function Forja() {
               <pre id="script" ref={bloco} tabIndex={0} aria-label="Script gerado">
                 {linhas.map((l, i) => (
                   <span key={i}>
-                    {l === alvo && aplicado ? <mark>{l}</mark> : l}
+                    {(l === alvo && aplicado) || (l === alvoTk && tkAplicado) ? <mark>{l}</mark> : l}
                     {i < linhas.length - 1 ? "\n" : ""}
                   </span>
                 ))}

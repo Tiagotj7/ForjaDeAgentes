@@ -82,3 +82,5 @@ small.ok{color:var(--verde)}
 small.erro{color:#ff9a9a}
 pre mark{background:rgb(47 227 168/.18);color:var(--verde);border-radius:4px;padding:1px 4px;outline:1px solid var(--verde)}
 @media(max-width:420px){.linha-id button.main{flex:1 1 100%}}
+.linha-id button#ver-token{flex:0 0 auto;padding:12px 14px;font-size:13px;text-align:center}
+@media(max-width:420px){.linha-id button#ver-token{flex:1 1 40%}}
