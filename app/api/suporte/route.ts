@@ -2,7 +2,7 @@ import { ocultarSegredos } from "@/lib/segredos";
 
 // Qualquer provedor com API no formato OpenAI. Padrão: Google Gemini (plano gratuito).
 const URL_API = process.env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai";
-const MODELO = process.env.LLM_MODEL || "gemini-2.5-flash";
+const MODELO = process.env.LLM_MODEL || "gemini-3.5-flash-lite";
 
 const INSTRUCOES = `Você é o suporte do site Forja de Agentes, um guia não oficial para instalar o Hermes Agent (da Nous Research) com Telegram em uma VPS.
 Responda em português do Brasil, em texto simples, curto e direto. Não use tabelas nem títulos.
