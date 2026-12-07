@@ -1,6 +1,9 @@
 import { blocoPreparo } from "@/lib/preparo";
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 
+/** Modelo padrão do agente (ID usado pelo Codex/ChatGPT e pela API da OpenAI). */
+export const MODELO_PADRAO = "gpt-6.2-sol";
+
 /** Texto que aparece no script enquanto o ID ainda não foi aplicado. */
 export const ID_MODELO = "SEU_ID";
 
@@ -67,6 +70,7 @@ sed -i '/^TELEGRAM_BOT_TOKEN=/d;/^TELEGRAM_ALLOWED_USERS=/d' "$ENV"
 printf 'TELEGRAM_BOT_TOKEN=%s\\nTELEGRAM_ALLOWED_USERS=%s\\n' "$TOKEN" "$ID_TELEGRAM" >> "$ENV"
 
 echo ">> Escolha o provedor de IA"
+echo "   Conta ChatGPT: ChatGPT or Codex Subscription, e depois o modelo ${MODELO_PADRAO}."
 hermes model </dev/tty
 
 echo ">> Deixando o agente ligado 24h"

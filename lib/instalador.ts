@@ -1,5 +1,5 @@
 import { blocoPreparo } from "@/lib/preparo";
-import { gerarAlma } from "@/lib/script";
+import { gerarAlma, MODELO_PADRAO } from "@/lib/script";
 
 export type Pedido = { nome: string; regras: string; ids: string; token: string; chave: string; modelo: string };
 
@@ -13,7 +13,7 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 D=/root/forja; L=$D/progresso.log
 etapa(){ echo "@@ETAPA|$1|6|$2" >> "$L"; }
 trap 'echo "@@ERRO|Falhou na linha $LINENO. Veja /root/forja/saida.log" >> "$L"' ERR
-ID='${p.ids}'; TOKEN='${p.token}'; CHAVE='${p.chave}'; MODELO='${p.modelo}'
+ID='${p.ids}'; TOKEN='${p.token}'; CHAVE='${p.chave}'; MODELO='${p.modelo || MODELO_PADRAO}'
 # o script se apaga agora: o bash já o leu, e assim token e chave não ficam em disco se algo falhar
 rm -f "$0"
 export PATH="$HOME/.local/bin:$PATH"
@@ -56,7 +56,7 @@ else
   wait "$P" || { echo "@@ERRO|O login da OpenAI não foi concluído a tempo." >> "$L"; exit 1; }
   hermes config set model.provider openai-codex
 fi
-[ -z "$MODELO" ] || hermes config set model.default "$MODELO"
+hermes config set model.default "$MODELO"
 hermes config set agent.reasoning_effort medium
 
 etapa 5 "Deixando o agente ligado 24h"

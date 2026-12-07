@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MODELO_PADRAO } from "@/lib/script";
 
 type Estado = { etapa: number; total: number; texto: string; login: { url: string; codigo: string } | null; fim: boolean; erro: string };
 type Props = { nome: string; regras: string; ids: string | null; token: string | null; pronto: boolean };
@@ -96,8 +97,8 @@ export default function Instalador({ nome, regras, ids, token, pronto }: Props) 
           </label>
           <label>
             Modelo — opcional
-            <input id="modelo" placeholder="deixe em branco para o padrão atual do Hermes" value={modelo} onChange={(e) => setModelo(e.target.value)} />
-            <small>O raciocínio fica em nível médio (medium).</small>
+            <input id="modelo" placeholder={`deixe em branco para usar ${MODELO_PADRAO}`} value={modelo} onChange={(e) => setModelo(e.target.value)} />
+            <small>Padrão: {MODELO_PADRAO} (exige um plano ChatGPT com acesso ao Codex). O raciocínio fica em nível médio (medium).</small>
           </label>
           <label className="aceite">
             <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} /> Entendo que o servidor do site recebe estes dados durante a instalação.

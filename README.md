@@ -90,6 +90,10 @@ Em uma VPS **Ubuntu** nova, o script (modo terminal e instalador automático) ro
 - O Hermes continua sendo instalado só pelo script oficial.
 - Mais software no servidor significa mais superfície de ataque, e o agente roda como root: use uma VPS só para isso.
 
+## Modelo padrão
+
+O modelo padrão é **`gpt-6.2-sol`** (`MODELO_PADRAO` em `lib/script.ts`). No instalador automático ele é gravado sempre, a menos que a pessoa informe outro no campo "Modelo". No modo por terminal, o script lembra de escolher esse modelo no `hermes model`. Com conta ChatGPT, é preciso um plano com acesso ao Codex; sem acesso, o provedor recusa o modelo.
+
 ## O que o script faz
 
 1. Instala os pacotes básicos
