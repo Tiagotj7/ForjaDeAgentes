@@ -32,7 +32,7 @@ export default async function PaginaAdmin() {
         <Link className="marca" href="/" aria-label="Forja de Agentes, início">
           <Image src="/logo.png" alt="Forja de Agentes" width={600} height={200} priority />
         </Link>
-        <BarraConta nome={eu.nome} admin pagina="admin" />
+        <BarraConta nome={eu.nome} email={eu.email} admin pagina="admin" />
       </header>
       <div style={{ paddingBlock: 32 }}>
         <Usuarios usuarios={usuarios} meuId={eu.id} />

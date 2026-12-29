@@ -17,7 +17,7 @@ export default async function Pagina() {
         <a className="marca" href="#inicio" aria-label="Forja de Agentes, início">
           <Image src="/logo.png" alt="Forja de Agentes" width={600} height={200} priority />
         </a>
-        <BarraConta nome={eu.nome} admin={eu.admin} pagina="inicio" />
+        <BarraConta nome={eu.nome} email={eu.email} admin={eu.admin} pagina="inicio" />
       </header>
       <Forja instalador={instaladorAtivo()} />
       <footer>

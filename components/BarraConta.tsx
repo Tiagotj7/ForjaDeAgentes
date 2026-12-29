@@ -1,10 +1,90 @@
 "use client";
 import Link from "next/link";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-export default function BarraConta({ nome, admin, pagina }: { nome: string; admin: boolean; pagina: "inicio" | "admin" }) {
+type Props = { nome: string; email: string; admin: boolean; pagina: "inicio" | "admin" };
+
+export default function BarraConta({ nome, email, admin, pagina }: Props) {
   const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [conf, setConf] = useState("");
+  const [ver, setVer] = useState(false);
+  const [erro, setErro] = useState("");
+  const [ok, setOk] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  const painel = useRef<HTMLDivElement>(null);
+  const inicial = (nome.trim()[0] || "?").toUpperCase();
+
+  function limpar() {
+    setAtual("");
+    setNova("");
+    setConf("");
+    setVer(false);
+    setErro("");
+    setOk("");
+  }
+
+  function fechar(devolverFoco = false) {
+    setAberto(false);
+    limpar();
+    if (devolverFoco) botao.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!aberto) return;
+    painel.current?.focus();
+    const fora = (e: MouseEvent) => {
+      if (!raiz.current?.contains(e.target as Node)) fechar();
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fechar(true);
+    };
+    document.addEventListener("mousedown", fora);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("mousedown", fora);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [aberto]);
+
+  async function alterar(e: FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setOk("");
+    if (nova.length < 10 || nova.length > 72) return setErro("A nova senha deve ter de 10 a 72 caracteres.");
+    if (nova !== conf) return setErro("A confirmação não confere com a nova senha.");
+    if (nova === atual) return setErro("A nova senha precisa ser diferente da atual.");
+    setOcupado(true);
+    try {
+      const { error } = await authClient.changePassword({
+        currentPassword: atual,
+        newPassword: nova,
+        revokeOtherSessions: true, // desconecta os outros dispositivos
+      });
+      if (error) {
+        setErro(
+          error.code === "INVALID_PASSWORD"
+            ? "Senha atual incorreta."
+            : error.status === 429
+              ? "Muitas tentativas. Espere um pouco e tente de novo."
+              : error.message || "Não foi possível alterar a senha.",
+        );
+        return;
+      }
+      limpar();
+      setOk("Senha alterada. Seus outros dispositivos foram desconectados.");
+    } catch {
+      setErro("Falha de rede. Tente de novo.");
+    } finally {
+      setOcupado(false);
+    }
+  }
 
   async function sair() {
     await authClient.signOut().catch(() => {});
@@ -12,12 +92,62 @@ export default function BarraConta({ nome, admin, pagina }: { nome: string; admi
     router.refresh();
   }
 
+  const tipo = ver ? "text" : "password";
+
   return (
-    <div className="conta">
-      <small className="conta-nome">{nome}</small>
+    <div className="conta" ref={raiz}>
       {pagina === "inicio" && admin && <Link href="/admin">Usuários</Link>}
       {pagina === "admin" && <Link href="/">Gerador</Link>}
-      <button type="button" className="sair" onClick={sair}>Sair</button>
+      <button
+        ref={botao}
+        type="button"
+        className="perfil-btn"
+        aria-haspopup="dialog"
+        aria-expanded={aberto}
+        aria-controls="painel-perfil"
+        onClick={() => (aberto ? fechar() : setAberto(true))}
+      >
+        <span className="avatar-mini" aria-hidden="true">{inicial}</span>
+        <span className="conta-nome">{nome}</span>
+        <span className="seta" aria-hidden="true">▾</span>
+      </button>
+
+      {aberto && (
+        <div id="painel-perfil" className="perfil" role="dialog" aria-label="Meu perfil" tabIndex={-1} ref={painel}>
+          <div className="perfil-id">
+            <span className="avatar-mini grande" aria-hidden="true">{inicial}</span>
+            <div>
+              <b>{nome}</b>
+              <small>{email}</small>
+              <small>{admin ? "Administrador" : "Usuário"}</small>
+            </div>
+          </div>
+
+          <form onSubmit={alterar} className="col" noValidate>
+            <h3>Alterar senha</h3>
+            <label>
+              Senha atual
+              <input type={tipo} autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} required />
+            </label>
+            <label>
+              Nova senha <small>de 10 a 72 caracteres</small>
+              <input type={tipo} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} minLength={10} maxLength={72} required />
+            </label>
+            <label>
+              Confirmar nova senha
+              <input type={tipo} autoComplete="new-password" value={conf} onChange={(e) => setConf(e.target.value)} maxLength={72} required />
+            </label>
+            <label className="aceite">
+              <input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} /> Mostrar senhas
+            </label>
+            {erro && <small className="erro" role="alert">{erro}</small>}
+            {ok && <small className="ok" role="status">{ok}</small>}
+            <button className="main" disabled={ocupado || !atual || !nova || !conf}>{ocupado ? "Salvando…" : "Salvar nova senha"}</button>
+          </form>
+
+          <button type="button" className="sair" onClick={sair}>Sair da conta</button>
+        </div>
+      )}
     </div>
   );
 }
