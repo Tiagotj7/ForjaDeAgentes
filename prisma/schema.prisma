@@ -22,11 +22,35 @@ model User {
   banned        Boolean?  @default(false)
   banReason     String?
   banExpires    DateTime?
+  // plano e limites
+  plano                String?
+  acessoAte            DateTime?
+  instalacoesRestantes Int       @default(0)
+  ultimoIp             String?
+  ultimaInstalacao     DateTime?
+  suporteDia           String?
+  suporteUsadas        Int       @default(0)
+  pagamentos           Pagamento[]
   sessions      Session[]
   accounts      Account[]
 
   @@unique([email])
   @@map("user")
+}
+
+model Pagamento {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plano         String
+  valor         Int       // em centavos
+  status        String    @default("pendente") // pendente | aprovado | estornado
+  mpPagamentoId String?   @unique
+  createdAt     DateTime  @default(now())
+  pagoEm        DateTime?
+
+  @@index([userId])
+  @@map("pagamento")
 }
 
 model Session {

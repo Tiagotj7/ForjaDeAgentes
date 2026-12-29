@@ -1,4 +1,5 @@
 import "@/app/landing.css";
+import Planos from "@/components/Planos";
 
 export default function Landing() {
   return (
@@ -41,26 +42,7 @@ export default function Landing() {
       </div>
 
       <h2 id="planos">Planos</h2>
-      <div className="lp-grade">
-        <div className="lp-card">
-          <b>Avulso</b><div className="lp-preco">R$ 39</div>
-          <p>Pagamento único</p>
-          <p>✓ 1 instalação<br />✓ Acesso por 7 dias<br />✓ 20 perguntas ao suporte por dia</p>
-          <a className="lp-btn lp-sec" href="https://wa.me/55SEUNUMERO?text=Quero%20o%20plano%20Avulso">Quero este</a>
-        </div>
-        <div className="lp-card lp-destaque">
-          <b>Essencial</b><div className="lp-preco">R$ 79</div>
-          <p>Pagamento único</p>
-          <p>✓ 2 instalações<br />✓ Acesso por 30 dias<br />✓ 30 perguntas ao suporte por dia</p>
-          <a className="lp-btn" href="https://wa.me/55SEUNUMERO?text=Quero%20o%20plano%20Essencial">Quero este</a>
-        </div>
-        <div className="lp-card">
-          <b>Profissional</b><div className="lp-preco">R$ 149</div>
-          <p>Pagamento único</p>
-          <p>✓ 5 instalações<br />✓ Acesso por 90 dias<br />✓ 50 perguntas ao suporte por dia</p>
-          <a className="lp-btn lp-sec" href="https://wa.me/55SEUNUMERO?text=Quero%20o%20plano%20Profissional">Quero este</a>
-        </div>
-      </div>
+      <Planos />
 
       <h2>Perguntas frequentes</h2>
       <div className="lp-faq">

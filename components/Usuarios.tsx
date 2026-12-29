@@ -2,8 +2,9 @@
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { PLANOS } from "@/lib/planos";
 
-export type UsuarioLinha = { id: string; nome: string; email: string; admin: boolean; criadoEm: string };
+export type UsuarioLinha = { id: string; nome: string; email: string; admin: boolean; criadoEm: string; acesso: string };
 
 export default function Usuarios({ usuarios, meuId }: { usuarios: UsuarioLinha[]; meuId: string }) {
   const router = useRouter();
@@ -39,6 +40,16 @@ export default function Usuarios({ usuarios, meuId }: { usuarios: UsuarioLinha[]
     } finally {
       setOcupado(false);
     }
+  }
+
+  async function liberar(u: UsuarioLinha, plano: string) {
+    if (!plano || !window.confirm(`${plano === "bloquear" ? "Bloquear" : "Liberar plano " + plano + " para"} ${u.email}?`)) return;
+    setErro("");
+    setOk("");
+    const r = await fetch("/api/admin/plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: u.id, plano }) }).catch(() => null);
+    if (!r?.ok) return setErro("Não foi possível alterar o plano.");
+    setOk(`Acesso de ${u.email} atualizado.`);
+    router.refresh();
   }
 
   async function remover(u: UsuarioLinha) {
@@ -88,6 +99,17 @@ export default function Usuarios({ usuarios, meuId }: { usuarios: UsuarioLinha[]
                 <b>{u.nome}</b> {u.id === meuId && <small>(você)</small>}
                 <br />
                 <small>{u.email} · {u.admin ? "Administrador" : "Usuário"} · desde {u.criadoEm}</small>
+                {!u.admin && (
+                  <>
+                    <br />
+                    <small>Acesso: {u.acesso}</small>
+                    <select value="" aria-label={`Plano de ${u.email}`} onChange={(e) => liberar(u, e.target.value)}>
+                      <option value="">Liberar ou bloquear…</option>
+                      {Object.entries(PLANOS).map(([id, p]) => <option key={id} value={id}>Liberar {p.nome}</option>)}
+                      <option value="bloquear">Bloquear acesso</option>
+                    </select>
+                  </>
+                )}
               </div>
               {u.id !== meuId && <button type="button" className="perigo" onClick={() => remover(u)}>Remover</button>}
             </div>

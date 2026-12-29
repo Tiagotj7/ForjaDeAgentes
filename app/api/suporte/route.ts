@@ -1,4 +1,5 @@
 import { usuarioAtual } from "@/lib/sessao";
+import { usarSuporte } from "@/lib/acesso";
 import { ocultarSegredos } from "@/lib/segredos";
 import { protegerRota } from "@/lib/seguranca";
 
@@ -31,7 +32,8 @@ export async function POST(req: Request) {
 
   const bloqueio = await protegerRota(req, "suporte", 6, 60);
   if (bloqueio) return bloqueio;
-  if (!(await usuarioAtual())) return Response.json({ ok: false, erro: "Faça login para continuar." }, { status: 401 });
+  const eu = await usuarioAtual();
+  if (!eu) return erro("Faça login para continuar.", 401);
 
   const corpo = await req.json().catch(() => null);
   const lista: unknown[] = Array.isArray(corpo?.mensagens) ? corpo.mensagens.slice(-8) : [];
@@ -41,6 +43,8 @@ export async function POST(req: Request) {
     return [{ role, content: ocultarSegredos(content).slice(0, 1500) }];
   });
   if (mensagens.at(-1)?.role !== "user") return erro("Escreva uma pergunta.", 400);
+
+  if (!eu.admin && !(await usarSuporte(eu.id))) return erro("Limite de hoje atingido ou plano vencido.", 429);
 
   try {
     const r = await fetch(`${URL_API.replace(/\/$/, "")}/chat/completions`, {

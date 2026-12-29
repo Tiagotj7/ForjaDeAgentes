@@ -38,7 +38,9 @@ export async function excedeu(chave: string, max: number, janelaS: number): Prom
         signal: AbortSignal.timeout(3000),
       });
       const d = await r.json();
-      return Number(d?.[0]?.result) > max;
+      const n = Number(d?.[0]?.result);
+      if (!r.ok || !Number.isFinite(n)) throw new Error("upstash");
+      return n > max;
     } catch {
       // se o armazenamento externo falhar, cai para o limite em memória
     }

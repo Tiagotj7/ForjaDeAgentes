@@ -7,7 +7,7 @@ import { gerarScript, ID_MODELO, lerIds, lerToken, linhaAgente } from "@/lib/scr
 
 const perfis = Object.keys(textos) as Perfil[];
 
-export default function Forja({ instalador = false }: { instalador?: boolean }) {
+export default function Forja({ instalador = false, terminal = true }: { instalador?: boolean; terminal?: boolean }) {
   const [nome, setNome] = useState("Nova");
   const [perfil, setPerfil] = useState<Perfil>("Assistente pessoal");
   const [regras, setRegras] = useState<Record<Perfil, string>>({ ...textos });
@@ -109,7 +109,7 @@ export default function Forja({ instalador = false }: { instalador?: boolean }) 
           <p className="sub">Defina a personalidade, conecte o Telegram e instale na sua VPS com um único script.</p>
           <ul className="selos">
             <li>{instalador ? "Instalador automático: a senha da VPS passa pelo servidor do site, só durante a instalação" : "O gerador roda no seu navegador: o que você digita nele não é enviado ao site"}</li>
-            <li>{instalador ? "Pelo terminal, o token fica só no seu navegador" : "Token opcional no site (fica só no seu navegador)"}</li>
+            {terminal && <li>{instalador ? "Pelo terminal, o token fica só no seu navegador" : "Token opcional no site (fica só no seu navegador)"}</li>}
             <li>Instala direto no root</li>
           </ul>
         </div>
@@ -270,6 +270,7 @@ export default function Forja({ instalador = false }: { instalador?: boolean }) 
               pronto={!!aplicado && !!tkAplicado && !pendente && !pendenteTk && !pendenteAlma}
             />
           )}
+          {terminal && (
           <section className="card">
             <h2>
               <span className="n">↳</span> Ou instale pelo terminal
@@ -316,6 +317,7 @@ export default function Forja({ instalador = false }: { instalador?: boolean }) 
               </pre>
             </div>
           </section>
+          )}
 
           <section className="card">
             <h2>Se o bot não responder</h2>

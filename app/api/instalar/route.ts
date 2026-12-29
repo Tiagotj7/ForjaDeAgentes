@@ -1,4 +1,5 @@
 import { usuarioAtual } from "@/lib/sessao";
+import { marcarInstalacao, reservarInstalacao } from "@/lib/acesso";
 import { gerarInstalador } from "@/lib/instalador";
 import { executar, formatoImpressao, ImpressaoDiferente, ipPublico } from "@/lib/remoto";
 import { lerIds, lerToken } from "@/lib/script";
@@ -13,7 +14,8 @@ export async function POST(req: Request) {
   if (!instaladorAtivo()) return msg("O instalador automático está desligado neste site.", 404);
   const bloqueio = await protegerRota(req, "instalar", 3, 600);
   if (bloqueio) return bloqueio;
-  if (!(await usuarioAtual())) return Response.json({ ok: false, erro: "Faça login para continuar." }, { status: 401 });
+  const eu = await usuarioAtual();
+  if (!eu) return msg("Faça login para continuar.", 401);
 
   const b = await req.json().catch(() => ({}));
   const ip = String(b.ip ?? "").trim();
@@ -33,11 +35,15 @@ export async function POST(req: Request) {
   if (await excedeu(`alvo:${ip}`, 5, 3600)) return msg("Muitas tentativas para esse IP. Tente mais tarde.", 429);
 
   const script = gerarInstalador({ nome: String(b.nome ?? "").slice(0, 40), regras: String(b.regras ?? "").slice(0, 4000), ids, token, chave, modelo });
+  const devolver = eu.admin ? async () => {} : await reservarInstalacao(eu.id, ip);
+  if (!devolver) return msg("Seu plano venceu ou não tem instalações disponíveis.", 403);
   try {
     const cmd = "mkdir -p /root/forja; chmod 700 /root/forja; umask 077; cat > /root/forja/instalar.sh; : > /root/forja/progresso.log; setsid nohup bash /root/forja/instalar.sh >/root/forja/saida.log 2>&1 </dev/null & echo iniciado";
     const r = await executar(ip, senha, cmd, script, impressao || undefined);
+    if (!eu.admin) await marcarInstalacao(eu.id, ip);
     return Response.json({ ok: true, impressao: r.impressao });
   } catch (e) {
+    await devolver(); // não entrou na VPS: o crédito volta
     if (e instanceof ImpressaoDiferente) {
       return msg("A impressão digital do servidor não confere com a que você informou. Instalação cancelada: confira o IP e a impressão no painel da VPS.", 409);
     }
