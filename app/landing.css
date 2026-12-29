@@ -17,3 +17,42 @@
 .lp-faq details{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:14px 18px}
 .lp-faq summary{cursor:pointer;font-weight:600}
 .lp-faq p{color:var(--cinza);margin-top:8px}
+
+/* ===== animações (só para quem não pediu menos movimento) ===== */
+.lp-chat{width:min(440px,100%);box-sizing:border-box;text-align:left;margin-top:14px}
+.lp-chat .msg{margin:0;color:var(--branco)}
+.lp-chat .msg.eu{color:var(--preto)}
+.lp-digitando{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lp-topo{animation:lp-desce .6s ease-out both}
+  .lp-hero>*{animation:lp-sobe .7s cubic-bezier(.2,.7,.2,1) both}
+  .lp-hero>:nth-child(2){animation-delay:.12s}
+  .lp-hero>:nth-child(3){animation-delay:.24s}
+  .lp-hero>:nth-child(4){animation-delay:.36s}
+  .lp-hero>:nth-child(5){animation-delay:.48s}
+  .lp .lp-hero h1 span{background:linear-gradient(100deg,var(--azul),var(--verde),var(--azul));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:lp-brilho 5s linear infinite}
+  .lp-hero .lp-chat{animation:lp-sobe .7s .48s both,lp-flutua 6s 1.4s ease-in-out infinite}
+  .lp-chat .lp-m1{animation:lp-sobe .4s 1.2s both}
+  .lp-chat .lp-digitando{display:flex;gap:5px;margin:0;justify-self:start;overflow:hidden;animation:lp-some 1.4s 1.8s both}
+  .lp-digitando i{width:7px;height:7px;border-radius:50%;background:var(--cinza);animation:lp-ponto .9s ease-in-out infinite}
+  .lp-digitando i:nth-child(2){animation-delay:.15s}
+  .lp-digitando i:nth-child(3){animation-delay:.3s}
+  .lp-chat .lp-m2{animation:lp-sobe .4s 3.2s both}
+  .lp-btn{transition:transform .2s,filter .2s,box-shadow .2s,border-color .2s}
+  .lp-btn:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 12px 30px -12px rgb(59 141 255/.8)}
+  .lp-card{transition:transform .25s,border-color .25s,box-shadow .25s}
+  .lp-card:hover{transform:translateY(-6px);border-color:var(--azul);box-shadow:0 24px 50px -28px rgb(59 141 255/.8)}
+  .lp-destaque{animation:lp-pulso 3s ease-in-out infinite}
+  /* aparecem conforme a rolagem; navegador sem suporte mostra tudo normalmente */
+  @supports (animation-timeline:view()){
+    .lp h2,.lp-card,.lp-faq details{animation:lp-sobe linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    .lp-destaque{animation:lp-sobe linear both,lp-pulso 3s ease-in-out infinite;animation-timeline:view(),auto;animation-range:entry 0% entry 70%,normal}
+  }
+}
+@keyframes lp-sobe{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes lp-desce{from{opacity:0;translate:0 -16px}to{opacity:1;translate:0 0}}
+@keyframes lp-brilho{to{background-position:-200% 0}}
+@keyframes lp-flutua{50%{transform:translateY(-8px)}}
+@keyframes lp-ponto{50%{opacity:.3;translate:0 -4px}}
+@keyframes lp-some{0%{opacity:0;max-height:0}15%,85%{opacity:1;max-height:20px}100%{opacity:0;max-height:0}}
+@keyframes lp-pulso{50%{box-shadow:0 24px 70px -22px rgb(47 227 168/.9)}}

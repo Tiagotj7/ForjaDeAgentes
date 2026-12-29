@@ -16,6 +16,13 @@ export default function Landing() {
           <a className="lp-btn lp-sec" href="#como">Como funciona</a>
         </div>
         <small>Testado em VPS real. Projeto não oficial, sem vínculo com a Nous Research.</small>
+      <div className="chat lp-chat" aria-label="Exemplo de conversa">
+        <div className="quem"><div id="avatar">N</div><div><b>Nova</b><br /><small>Assistente pessoal</small></div></div>
+        <p className="msg eu lp-m1">Oi! O que você faz?</p>
+        <p className="lp-digitando" aria-hidden="true"><i></i><i></i><i></i></p>
+        <p className="msg ele lp-m2">Sou Nova. Organizo seu dia e lembro seus compromissos.</p>
+        <small>Exemplo ilustrativo.</small>
+      </div>
       </div>
 
       <h2 id="como">Como funciona</h2>
