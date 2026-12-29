@@ -1,18 +1,28 @@
 import Link from "next/link";
 import { confirmarPagamento } from "@/lib/pagamento";
+import { prisma } from "@/lib/prisma";
 import { excedeu } from "@/lib/seguranca";
 import { usuarioAtual } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pagamento · Forja de Agentes" };
 
-export default async function Retorno({ searchParams }: { searchParams: Promise<{ payment_id?: string }> }) {
-  const { payment_id } = await searchParams;
+export default async function Retorno() {
   const eu = await usuarioAtual();
   let estado = "pendente";
-  if (eu && payment_id && !(await excedeu(`retorno:${eu.id}`, 20, 600))) {
-    // o parâmetro da URL não vale como prova: o status é consultado no Mercado Pago
-    estado = await confirmarPagamento(payment_id).catch(() => "pendente");
+  if (eu && !(await excedeu(`retorno:${eu.id}`, 20, 600))) {
+    // nada vem da URL: confere no Mercado Pago as compras recentes deste usuário
+    const compras = await prisma.pagamento.findMany({
+      where: { userId: eu.id, mpPagamentoId: { not: null } },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+    });
+    for (const c of compras) {
+      if (c.status === "aprovado" && c.pagoEm && Date.now() - c.pagoEm.getTime() < 600_000) estado = "aprovado";
+      else if (c.status === "pendente") {
+        if ((await confirmarPagamento(c.mpPagamentoId!).catch(() => "pendente")) === "aprovado") estado = "aprovado";
+      }
+    }
   }
   return (
     <main className="entrar">

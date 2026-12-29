@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const corpo = await req.json().catch(() => ({}));
   const tipo = q.get("type") ?? q.get("topic") ?? corpo?.type;
   const id = String(q.get("data.id") ?? q.get("id") ?? corpo?.data?.id ?? "");
-  if (tipo !== "payment" || !id) return new Response(null, { status: 200 });
+  if (tipo !== "order" || !id) return new Response(null, { status: 200 });
 
   // assinatura presente e errada é recusada; aviso sem assinatura só dispara a consulta, com limite
   if (req.headers.get("x-signature") && process.env.MP_WEBHOOK_SECRET) {
