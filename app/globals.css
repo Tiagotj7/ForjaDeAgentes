@@ -131,3 +131,11 @@ button.perigo:hover:not(:disabled){border-color:#ff7a7a}
 .nav-btn:active{transform:none}
 .nav-btn:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
 @media(max-width:640px){.nav-btn{width:40px;padding:0}.nav-btn span{display:none}}
+
+/* ---- botão da tela de retorno do pagamento ---- */
+.btn-plataforma{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;background:var(--grad);color:var(--preto);font:700 16px var(--f-titulo),system-ui,sans-serif;text-decoration:none;box-shadow:0 14px 34px -12px rgb(47 227 168/.65),inset 0 1px 0 rgb(255 255 255/.35);transition:filter .2s,transform .2s,box-shadow .2s}
+.btn-plataforma svg{flex:none;transition:transform .2s}
+.btn-plataforma:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 20px 40px -12px rgb(47 227 168/.8),inset 0 1px 0 rgb(255 255 255/.35)}
+.btn-plataforma:hover svg{transform:translateX(4px)}
+.btn-plataforma:active{transform:none}
+@media(prefers-reduced-motion:reduce){.btn-plataforma svg{transition:none}}
