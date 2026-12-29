@@ -21,8 +21,14 @@ export default async function Pagina() {
       </header>
       <Forja instalador={instaladorAtivo()} />
       <footer>
-        Hermes Agent é um projeto da Nous Research.{" "}
-        <a href="https://hermes-agent.nousresearch.com/docs/">Documentação oficial</a>
+        <span>
+          Hermes Agent é um projeto da Nous Research.{" "}
+          <a href="https://hermes-agent.nousresearch.com/docs/">Documentação oficial</a>
+        </span>
+        <span>
+          Desenvolvido por{" "}
+          <a href="https://github.com/Tiagotj7" target="_blank" rel="noopener noreferrer">Tiagotj7</a>
+        </span>
       </footer>
       <Suporte />
     </main>
