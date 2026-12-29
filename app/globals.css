@@ -123,3 +123,11 @@ button.perigo:hover:not(:disabled){border-color:#ff7a7a}
 .perfil h3{font-size:1rem}
 .perfil button.sair{text-align:center;padding:10px}
 @media(max-width:640px){.conta-nome,.seta{display:none}.perfil-btn{padding:5px}}
+
+/* ---- botões de navegação do topo (Usuários / Gerador) ---- */
+.nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;box-sizing:border-box;padding:0 18px 0 14px;border:1px solid var(--linha);border-radius:999px;background:var(--campo);color:var(--branco);font:600 13px var(--f-texto),system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s,transform .15s}
+.nav-btn svg{flex:none;color:var(--verde)}
+.nav-btn:hover{border-color:var(--verde);background:rgb(47 227 168/.09);transform:translateY(-1px)}
+.nav-btn:active{transform:none}
+.nav-btn:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+@media(max-width:640px){.nav-btn{width:40px;padding:0}.nav-btn span{display:none}}
