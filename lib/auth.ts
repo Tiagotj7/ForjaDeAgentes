@@ -1,0 +1,30 @@
+import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins";
+import { prisma } from "@/lib/prisma";
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true, // não existe cadastro público: só o admin cria usuários
+    minPasswordLength: 10,
+  },
+  session: { expiresIn: 60 * 60 * 24 * 7 }, // 7 dias
+  hooks: {
+    // O plugin admin NÃO aplica minPasswordLength: conferimos aqui, no servidor.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/admin/create-user") {
+        const senha = (ctx.body as { password?: unknown } | undefined)?.password;
+        if (typeof senha !== "string" || senha.length < 10 || senha.length > 72) {
+          throw new APIError("BAD_REQUEST", { message: "A senha deve ter de 10 a 72 caracteres." });
+        }
+      }
+    }),
+  },
+  // admin(): cria/remove usuários e papéis ("admin" | "user").
+  // nextCookies() precisa ser o ÚLTIMO plugin.
+  plugins: [admin(), nextCookies()],
+});

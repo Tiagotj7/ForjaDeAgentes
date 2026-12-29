@@ -1,3 +1,4 @@
+import { usuarioAtual } from "@/lib/sessao";
 import { ocultarSegredos } from "@/lib/segredos";
 import { protegerRota } from "@/lib/seguranca";
 
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
 
   const bloqueio = await protegerRota(req, "suporte", 6, 60);
   if (bloqueio) return bloqueio;
+  if (!(await usuarioAtual())) return Response.json({ ok: false, erro: "Faça login para continuar." }, { status: 401 });
 
   const corpo = await req.json().catch(() => null);
   const lista: unknown[] = Array.isArray(corpo?.mensagens) ? corpo.mensagens.slice(-8) : [];

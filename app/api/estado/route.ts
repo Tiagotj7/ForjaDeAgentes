@@ -1,3 +1,4 @@
+import { usuarioAtual } from "@/lib/sessao";
 import { executar, formatoImpressao, ipPublico } from "@/lib/remoto";
 import { excedeu, instaladorAtivo, protegerRota } from "@/lib/seguranca";
 
@@ -8,6 +9,7 @@ export async function POST(req: Request) {
   if (!instaladorAtivo()) return Response.json({ ok: false }, { status: 404 });
   const bloqueio = await protegerRota(req, "estado", 40, 60);
   if (bloqueio) return bloqueio;
+  if (!(await usuarioAtual())) return Response.json({ ok: false, erro: "Faça login para continuar." }, { status: 401 });
 
   const b = await req.json().catch(() => ({}));
   const ip = String(b.ip ?? "").trim();

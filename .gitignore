@@ -1,4 +1,11 @@
 node_modules/
 dist/
+.next/
+.agents/
+.claude/
+.windsurf/
 .env
 .env.local
+.neon
+
+/generated/prisma

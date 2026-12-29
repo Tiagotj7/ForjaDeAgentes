@@ -1,18 +1,23 @@
 import Image from "next/image";
+import { redirect } from "next/navigation";
+import BarraConta from "@/components/BarraConta";
 import Forja from "@/components/Forja";
 import Suporte from "@/components/Suporte";
 import { instaladorAtivo } from "@/lib/seguranca";
+import { usuarioAtual } from "@/lib/sessao";
 
 export const dynamic = "force-dynamic"; // lê INSTALADOR_ATIVO a cada requisição
 
-export default function Pagina() {
+export default async function Pagina() {
+  const eu = await usuarioAtual();
+  if (!eu) redirect("/login");
   return (
     <main className="wrap">
       <header>
         <a className="marca" href="#inicio" aria-label="Forja de Agentes, início">
           <Image src="/logo.png" alt="Forja de Agentes" width={600} height={200} priority />
         </a>
-        <small>GUIA NÃO OFICIAL DO HERMES</small>
+        <BarraConta nome={eu.nome} admin={eu.admin} pagina="inicio" />
       </header>
       <Forja instalador={instaladorAtivo()} />
       <footer>

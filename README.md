@@ -171,3 +171,13 @@ Desenvolvido por **[Tiagotj7](https://github.com/Tiagotj7)**. Sugestões, dúvid
 ## Créditos
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) é um projeto da [Nous Research](https://nousresearch.com). Consulte a [documentação oficial](https://hermes-agent.nousresearch.com/docs/).
+
+## Login e administração
+
+O site exige login. **Não existe cadastro público**: só administradores criam e removem usuários, em `/admin`.
+
+- Autenticação: [Better Auth](https://better-auth.com) (e-mail e senha, `disableSignUp`, plugin `admin`), com Prisma 7 e PostgreSQL no Neon.
+- As rotas `/api/instalar`, `/api/estado` e `/api/suporte` também exigem login.
+- Variáveis: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (veja `.env.example`).
+- Primeiro admin: preencha `ADMIN_EMAIL` e `ADMIN_PASSWORD` e rode `npm run db:seed`.
+- Tabelas: `npx prisma migrate dev --name init`. Ver os dados: `npm run db:studio`.

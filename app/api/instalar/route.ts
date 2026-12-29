@@ -1,3 +1,4 @@
+import { usuarioAtual } from "@/lib/sessao";
 import { gerarInstalador } from "@/lib/instalador";
 import { executar, formatoImpressao, ImpressaoDiferente, ipPublico } from "@/lib/remoto";
 import { lerIds, lerToken } from "@/lib/script";
@@ -12,6 +13,7 @@ export async function POST(req: Request) {
   if (!instaladorAtivo()) return msg("O instalador automático está desligado neste site.", 404);
   const bloqueio = await protegerRota(req, "instalar", 3, 600);
   if (bloqueio) return bloqueio;
+  if (!(await usuarioAtual())) return Response.json({ ok: false, erro: "Faça login para continuar." }, { status: 401 });
 
   const b = await req.json().catch(() => ({}));
   const ip = String(b.ip ?? "").trim();
