@@ -24,6 +24,11 @@ export const auth = betterAuth({
     // O plugin admin NÃO aplica minPasswordLength: conferimos aqui, no servidor,
     // em todas as rotas que definem uma senha.
     before: createAuthMiddleware(async (ctx) => {
+      // nome enviado pelo próprio usuário: confere o tamanho também no servidor
+      const nome = (ctx.body as Record<string, unknown> | undefined)?.name;
+      if (ctx.path === "/update-user" && nome !== undefined && (typeof nome !== "string" || !nome.trim() || nome.length > 60)) {
+        throw new APIError("BAD_REQUEST", { message: "O nome deve ter de 1 a 60 caracteres." });
+      }
       const campo = SENHA_NOS_ENDPOINTS[ctx.path];
       if (!campo) return;
       const senha = (ctx.body as Record<string, unknown> | undefined)?.[campo];

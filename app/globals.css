@@ -139,3 +139,6 @@ button.perigo:hover:not(:disabled){border-color:#ff7a7a}
 .btn-plataforma:hover svg{transform:translateX(4px)}
 .btn-plataforma:active{transform:none}
 @media(prefers-reduced-motion:reduce){.btn-plataforma svg{transition:none}}
+
+/* painel do perfil rola quando não cabe na tela */
+.perfil{max-height:calc(100dvh - 120px);overflow-y:auto}

@@ -9,6 +9,10 @@ type Props = { nome: string; email: string; admin: boolean; pagina: "inicio" | "
 export default function BarraConta({ nome, email, admin, pagina }: Props) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
+  const [novoNome, setNovoNome] = useState(nome);
+  const [erroNome, setErroNome] = useState("");
+  const [okNome, setOkNome] = useState("");
+  const [salvandoNome, setSalvandoNome] = useState(false);
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const [conf, setConf] = useState("");
@@ -52,6 +56,29 @@ export default function BarraConta({ nome, email, admin, pagina }: Props) {
       document.removeEventListener("keydown", tecla);
     };
   }, [aberto]);
+
+  async function alterarNome(e: FormEvent) {
+    e.preventDefault();
+    setErroNome("");
+    setOkNome("");
+    const limpo = novoNome.trim();
+    if (!limpo || limpo.length > 60) return setErroNome("O nome deve ter de 1 a 60 caracteres.");
+    setSalvandoNome(true);
+    try {
+      const { error } = await authClient.updateUser({ name: limpo });
+      if (error) {
+        setErroNome(error.status === 429 ? "Muitas tentativas. Espere um pouco e tente de novo." : error.message || "Não foi possível alterar o nome.");
+        return;
+      }
+      setNovoNome(limpo);
+      setOkNome("Nome alterado.");
+      router.refresh(); // atualiza o nome no topo
+    } catch {
+      setErroNome("Falha de rede. Tente de novo.");
+    } finally {
+      setSalvandoNome(false);
+    }
+  }
 
   async function alterar(e: FormEvent) {
     e.preventDefault();
@@ -123,7 +150,13 @@ export default function BarraConta({ nome, email, admin, pagina }: Props) {
         aria-haspopup="dialog"
         aria-expanded={aberto}
         aria-controls="painel-perfil"
-        onClick={() => (aberto ? fechar() : setAberto(true))}
+        onClick={() => {
+          if (aberto) return fechar();
+          setNovoNome(nome);
+          setErroNome("");
+          setOkNome("");
+          setAberto(true);
+        }}
       >
         <span className="avatar-mini" aria-hidden="true">{inicial}</span>
         <span className="conta-nome">{nome}</span>
@@ -140,6 +173,17 @@ export default function BarraConta({ nome, email, admin, pagina }: Props) {
               <small>{admin ? "Administrador" : "Usuário"}</small>
             </div>
           </div>
+
+          <form onSubmit={alterarNome} className="col" noValidate>
+            <h3>Alterar nome de usuário</h3>
+            <label>
+              Nome
+              <input type="text" autoComplete="name" value={novoNome} onChange={(e) => setNovoNome(e.target.value)} maxLength={60} required />
+            </label>
+            {erroNome && <small className="erro" role="alert">{erroNome}</small>}
+            {okNome && <small className="ok" role="status">{okNome}</small>}
+            <button className="main" disabled={salvandoNome || !novoNome.trim() || novoNome.trim() === nome}>{salvandoNome ? "Salvando…" : "Salvar nome"}</button>
+          </form>
 
           <form onSubmit={alterar} className="col" noValidate>
             <h3>Alterar senha</h3>
