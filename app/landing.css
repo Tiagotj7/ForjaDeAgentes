@@ -1,0 +1,19 @@
+.lp{max-width:1080px;margin:auto;padding:0 16px 32px}
+.lp-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--linha)}
+.lp-topo img{width:min(260px,55vw);height:auto}
+.lp-hero{text-align:center;padding:64px 0 24px;display:grid;justify-items:center;gap:18px}
+.lp .lp-hero h1{max-width:18ch}
+.lp-hero p{color:var(--cinza);font-size:18px;max-width:52ch}
+.lp-acoes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.lp-btn{display:inline-block;text-align:center;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px;background:var(--grad);color:var(--preto)}
+.lp-sec{background:var(--campo);color:var(--branco);border:1px solid var(--linha)}
+.lp h2{display:block;text-align:center;font-size:1.7rem;margin:56px 0 24px;scroll-margin-top:20px}
+.lp-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.lp-card{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:24px;display:grid;gap:12px;align-content:start}
+.lp-card p{color:var(--cinza)}
+.lp-destaque{border-color:var(--verde);box-shadow:0 24px 60px -30px rgb(47 227 168/.6)}
+.lp-preco{font:700 2.4rem var(--f-titulo),sans-serif}
+.lp-faq{display:grid;gap:10px;max-width:720px;margin:auto}
+.lp-faq details{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:14px 18px}
+.lp-faq summary{cursor:pointer;font-weight:600}
+.lp-faq p{color:var(--cinza);margin-top:8px}

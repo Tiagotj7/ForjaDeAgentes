@@ -1,7 +1,7 @@
 import Image from "next/image";
-import { redirect } from "next/navigation";
 import BarraConta from "@/components/BarraConta";
 import Forja from "@/components/Forja";
+import Landing from "@/components/Landing";
 import Suporte from "@/components/Suporte";
 import { instaladorAtivo } from "@/lib/seguranca";
 import { usuarioAtual } from "@/lib/sessao";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"; // lê INSTALADOR_ATIVO a cada requisiç
 
 export default async function Pagina() {
   const eu = await usuarioAtual();
-  if (!eu) redirect("/login");
+  if (!eu) return <Landing />; // visitante vê a apresentação; logado vê o gerador
   return (
     <main className="wrap">
       <header>
